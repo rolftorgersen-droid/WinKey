@@ -1,0 +1,14 @@
+<Project>
+  <!-- WinKey – versionsnummer styrs härifrån -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <Product>WinKey</Product>
+    <Company>RolfIT</Company>
+    <Authors>Rolf Torgersen</Authors>
+    <Copyright>© 2026 RolfIT</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

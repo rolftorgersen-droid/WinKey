@@ -1,0 +1,49 @@
+<Window x:Class="WinKey.EditCommandWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Eget kommando" Width="520" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False"
+        Icon="Assets/WinKey.ico"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}" FontFamily="Segoe UI">
+    <StackPanel Margin="24,20,24,22">
+        <TextBlock x:Name="Heading" Text="Lägg till kommando" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+        <TextBlock Text="Namn" Foreground="{StaticResource TextDim}" Margin="0,0,0,4"/>
+        <TextBox x:Name="NameBox" Style="{StaticResource Input}"/>
+
+        <TextBlock Text="Typ" Foreground="{StaticResource TextDim}" Margin="0,12,0,4"/>
+        <ComboBox x:Name="KindBox" SelectedIndex="0" Padding="8,6">
+            <ComboBoxItem Content="Starta program, fil eller kommando (som Kör-rutan, Win+R)"/>
+            <ComboBoxItem Content="Kör i kommandofönster (cmd) – resultatet visas"/>
+            <ComboBoxItem Content="Öppna mapp i Utforskaren"/>
+        </ComboBox>
+
+        <TextBlock Text="Kommando, program eller mapp" Foreground="{StaticResource TextDim}" Margin="0,12,0,4"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="CommandBox" Style="{StaticResource Input}" FontFamily="{StaticResource MonoFont}"/>
+            <Button Grid.Column="1" Style="{StaticResource Btn}" Content="Bläddra…" Margin="8,0,0,0" Click="Browse_Click"/>
+        </Grid>
+        <TextBlock Text="Exempel: notepad.exe · services.msc · ncpa.cpl · ms-settings:display · %APPDATA%\Program · C:\Skript\backup.bat"
+                   Foreground="#FF6B7484" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+        <TextBlock Text="Argument (valfritt)" Foreground="{StaticResource TextDim}" Margin="0,12,0,4"/>
+        <TextBox x:Name="ArgsBox" Style="{StaticResource Input}" FontFamily="{StaticResource MonoFont}"/>
+
+        <TextBlock Text="Beskrivning (valfritt)" Foreground="{StaticResource TextDim}" Margin="0,12,0,4"/>
+        <TextBox x:Name="DescBox" Style="{StaticResource Input}"/>
+
+        <CheckBox x:Name="AdminBox" Content="Kräver administratör" Margin="0,14,0,0"/>
+
+        <TextBlock x:Name="ErrorText" Foreground="#FFFF6B6B" Margin="0,12,0,0" Visibility="Collapsed"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Style="{StaticResource Btn}" Content="Testa" Margin="0,0,8,0" Click="Test_Click"/>
+            <Button Style="{StaticResource Btn}" Content="Avbryt" Margin="0,0,8,0" IsCancel="True"/>
+            <Button Style="{StaticResource AccentBtn}" Content="Spara" IsDefault="True" Click="Save_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
