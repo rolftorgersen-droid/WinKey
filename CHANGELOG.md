@@ -3,7 +3,7 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
-## [1.1.0] – 2026-12-02
+## 1.1.0 – Systemfält, snabbtangent och Kör-ruta (2026-12-02)
 
 ### Nytt
 - **Snabbtangent Win+Shift+K** tar fram WinKey var du än är – tryck igen för att gömma det.
@@ -21,7 +21,7 @@ Versionsnumret sätts i `Directory.Build.props`.
 - Mörk rullgardinsmeny i dialogen för egna kommandon.
 - Kategorin Inställningar heter nu Windows-inställningar, och Om WinKey heter Inställningar & om.
 
-## [1.0.0] – 2026-12-02
+## 1.0.0 – Första versionen (2026-12-02)
 
 ### Nytt
 - Första versionen av WinKey – nyckeln till Windows dolda verktyg.

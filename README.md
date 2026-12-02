@@ -22,12 +22,15 @@ WinKey samlar Windows inbyggda verktyg och kommandon på ett ställe – konsole
 ## Version
 Versionsnumret sätts i `Directory.Build.props`. Se [CHANGELOG.md](CHANGELOG.md).
 
-## Release
-Bygget i GitHub Actions körs bara vid release:
+## Släpp en ny version
+Bygget i GitHub Actions körs bara vid släpp, för att spara Actions-minuter:
 
-```
-git tag v1.0.0
-git push origin v1.0.0
-```
+1. Höj `Version` i `Directory.Build.props`.
+2. Lägg till versionen överst i `CHANGELOG.md` – rubriken skrivs `## 1.2.0 – Rubrik (ÅÅÅÅ-MM-DD)`.
+3. Gör en commit på `main` med `[släpp]` i meddelandet (eller kör Actions → Build → Run workflow).
+
+Då byggs installationsprogrammet (Inno Setup), en release skapas på GitHub och sidan
+https://rolfit.se/program/winkey/ samt kortet på https://rolfit.se/program/ uppdateras via FTP
+(hemligheterna `ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER`, `ROLFIT_FTP_PASSWORD`).
 
 © 2026 RolfIT – [rolfit.se](https://rolfit.se)

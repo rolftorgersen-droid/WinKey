@@ -1,0 +1,228 @@
+name: Build
+
+on:
+  # Bygger bara vid släpp, för att spara Actions-minuter: en commit på main med [släpp] i meddelandet
+  # (eller manuell körning under Actions → Run workflow). Vanliga ändringar testas i Visual Studio först.
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # behövs för att skapa releaser
+
+# Byggen körs i tur och ordning, så att två versioner aldrig publiceras samtidigt.
+concurrency:
+  group: bygg-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  windows:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[släpp]')
+    name: Bygg och skapa installationsprogram (Windows)
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: 1
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Versionsnumret sätts på ett ställe: Version i Directory.Build.props (och överst i CHANGELOG.md).
+      - name: Versionsnummer
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          "APP_VERSION=$version" >> $env:GITHUB_ENV
+          "Version: $version"
+
+      - name: Publicera appen (fristående, win-x64)
+        run: dotnet publish src/WinKey/WinKey.csproj -c Release -r win-x64 --self-contained true -o publish -p:Version=${{ env.APP_VERSION }}
+
+      - name: Installera Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+
+      - name: Bygg installationsprogram
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=$env:APP_VERSION /DSourceDir=..\publish installer\WinKey.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC misslyckades" }
+          Get-ChildItem release
+
+      # Nedladdningssidan: index.html, version.json och ikonen.
+      - name: Skapa nedladdningssida
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem release\WinKey-Setup-*.exe | Select-Object -First 1
+          python installer\web\make_site.py $exe.FullName release\web
+          if ($LASTEXITCODE -ne 0) { throw "Nedladdningssidan kunde inte skapas" }
+          Get-Content release\web\version.json -TotalCount 6
+
+      # ------------------------------------------------------------------ Publicering
+      # Samma lösning som i Rolfs övriga program (NetTester, PcInfo, Looper2 …):
+      # release på GitHub + rolfit.se/program/winkey/ + kortet på rolfit.se/program/.
+      # Skydd: ett gammalt bygge som körs om ska aldrig publicera en äldre version.
+      - name: Kontrollera att versionen får publiceras
+        id: guard
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "$env:APP_VERSION"
+          $publish = $true
+          $why = @()
+          function Ver($s) { $s = "$s".Trim().TrimStart('v','V'); $i = $s.IndexOfAny(@('-','+',' ')); if ($i -ge 0) { $s = $s.Substring(0,$i) }; try { [version]$s } catch { [version]'0.0' } }
+
+          if ("${{ github.ref }}" -ne 'refs/heads/main' -or "${{ github.event_name }}" -notin @('push','workflow_dispatch')) {
+            $publish = $false; $why += "bygget kommer inte från main"
+          } else {
+            $head = gh api "repos/${{ github.repository }}/commits/main" --jq .sha
+            if ($head -and $head -ne "${{ github.sha }}") {
+              $publish = $false; $why += "det finns nyare kod på main ($($head.Substring(0,7)))"
+            }
+          }
+
+          $latest = gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name 2>$null
+          if ($LASTEXITCODE -eq 0 -and $latest -and (Ver $latest) -gt (Ver $v)) {
+            $publish = $false; $why += "GitHub har redan nyare version $latest"
+          }
+          try {
+            $site = (Invoke-RestMethod "https://rolfit.se/program/winkey/version.json?t=$([DateTime]::UtcNow.Ticks)" -TimeoutSec 20).version
+            if ($site -and (Ver $site) -gt (Ver $v)) { $publish = $false; $why += "rolfit.se har redan nyare version $site" }
+            Write-Host "rolfit.se har version: $site"
+          } catch { Write-Host "Kunde inte läsa rolfit.se/program/winkey/version.json (ingen fara, första gången finns den inte)" }
+
+          if ($publish) {
+            Write-Host "Version $v publiceras."
+          } else {
+            $msg = "Version $v publiceras INTE: " + ($why -join '; ') + ". Programmet byggs ändå, men varken release eller rolfit.se ändras."
+            Write-Host "::warning::$msg"
+            "## Publiceras inte`n`n$msg" >> $env:GITHUB_STEP_SUMMARY
+          }
+          "publish=$($publish.ToString().ToLower())" >> $env:GITHUB_OUTPUT
+          exit 0
+
+      # Varje version får en egen release med installationsfilen.
+      - name: Publicera release
+        if: steps.guard.outputs.publish == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "$env:APP_VERSION"
+          $tag = "v$v"
+          $exe = (Get-ChildItem release\WinKey-Setup-*.exe | Select-Object -First 1).FullName
+
+          # Ändringarna för versionen från CHANGELOG.md (rubrik: "## 1.2.0 – Rubrik (ÅÅÅÅ-MM-DD)")
+          $log = Get-Content CHANGELOG.md -Raw -Encoding utf8
+          $m = [regex]::Match($log, "(?s)\n## $([regex]::Escape($v))\b[^\n]*\n(.*?)(?=\n## |\z)")
+          $notes = if ($m.Success) { $m.Groups[1].Value.Trim() } else { "WinKey $v" }
+          $notes += "`n`n**Installera:** ladda ned ``$(Split-Path $exe -Leaf)`` nedan eller från https://rolfit.se/program/winkey/ och kör den."
+          Set-Content notes.md $notes -Encoding utf8
+
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $exe release\web\version.json --clobber
+          } else {
+            gh release create $tag $exe release\web\version.json --title "WinKey $v" --notes-file notes.md --target $env:GITHUB_SHA
+          }
+
+      # Installationsfilen först, versionsfilen sist – så att ingen dator ser en version som inte finns ännu.
+      - name: Publicera på rolfit.se
+        if: steps.guard.outputs.publish == 'true'
+        shell: pwsh
+        env:
+          # Samma hemligheter som i de andra programmen (Settings → Secrets and variables → Actions).
+          # De äldre namnen FTP_SERVER/FTP_USER/FTP_PASSWORD fungerar också.
+          ROLFIT_FTP_HOST: ${{ secrets.ROLFIT_FTP_HOST || secrets.FTP_SERVER }}
+          ROLFIT_FTP_USER: ${{ secrets.ROLFIT_FTP_USER || secrets.FTP_USER }}
+          ROLFIT_FTP_PASSWORD: ${{ secrets.ROLFIT_FTP_PASSWORD || secrets.FTP_PASSWORD }}
+          # Mappen på servern (från FTP-inloggningens startmapp). Kan ändras med variabeln ROLFIT_FTP_DIR_WINKEY.
+          ROLFIT_FTP_DIR: ${{ vars.ROLFIT_FTP_DIR_WINKEY || secrets.FTP_DIR || 'public_html/program/winkey' }}
+        run: |
+          if (-not $env:ROLFIT_FTP_HOST -or -not $env:ROLFIT_FTP_USER -or -not $env:ROLFIT_FTP_PASSWORD) {
+            $text = "FTP-hemligheterna saknas i WinKey-repot. Lägg in ROLFIT_FTP_HOST, ROLFIT_FTP_USER och ROLFIT_FTP_PASSWORD (samma värden som i de andra programmen) och kör bygget igen (Actions → Build → Run workflow). Release på GitHub är skapad."
+            Write-Host "::warning title=rolfit.se::$text"
+            "## Inte uppladdat till rolfit.se`n`n$text" >> $env:GITHUB_STEP_SUMMARY
+            exit 0
+          }
+          $v = "$env:APP_VERSION"
+          $raw = "$env:ROLFIT_FTP_HOST"
+          $ftpHost = ($raw -replace '\s', '')
+          $ftpHost = $ftpHost -replace '^[A-Za-z][A-Za-z0-9+.-]*://', ''
+          if ($ftpHost.Contains('@')) { $ftpHost = $ftpHost.Substring($ftpHost.LastIndexOf('@') + 1) }
+          $ftpHost = $ftpHost.Split('/')[0]
+          $dir = ("$env:ROLFIT_FTP_DIR" -replace '\\', '/').Trim().Trim('/')
+
+          $shape = ($raw -creplace '[A-Za-z]', 'a' -replace '[0-9]', '9' -replace ' ', '␣')
+          if ($ftpHost -notmatch '^[A-Za-z0-9.-]+(:[0-9]+)?$') {
+            $text = "ROLFIT_FTP_HOST ser inte ut som ett servernamn (formen är: '$shape'). Skriv bara servernamnet, t.ex. ftp.exempel.se – utan ftp://, mellanslag eller mappar."
+            Write-Host "::error title=Fel i ROLFIT_FTP_HOST::$text"
+            "## Uppladdningen till rolfit.se misslyckades`n`n$text" >> $env:GITHUB_STEP_SUMMARY
+            exit 1
+          }
+          $base = "ftp://$ftpHost/$dir/"
+          $auth = "$($env:ROLFIT_FTP_USER.Trim()):$($env:ROLFIT_FTP_PASSWORD)"
+          Write-Host "Mapp på servern: $dir"
+
+          function Explain([int]$code) {
+            switch ($code) {
+              6  { "FTP-servern hittades inte. Kontrollera ROLFIT_FTP_HOST (bara servernamnet, t.ex. ftp.exempel.se)." }
+              7  { "Kunde inte ansluta till FTP-servern. Kontrollera ROLFIT_FTP_HOST." }
+              9  { "Servern nekade åtkomst till mappen '$dir'. Prova variabeln ROLFIT_FTP_DIR_WINKEY = program/winkey." }
+              25 { "Uppladdningen nekades. Kontrollera att FTP-kontot får skriva i mappen '$dir'." }
+              28 { "Tidsgränsen gick ut mot FTP-servern." }
+              35 { "Den krypterade anslutningen (FTPS) misslyckades." }
+              64 { "Servern stödjer inte krypterad FTP (FTPS)." }
+              67 { "Inloggningen misslyckades. Kontrollera ROLFIT_FTP_USER och ROLFIT_FTP_PASSWORD." }
+              78 { "Filen eller mappen hittades inte på servern ('$dir')." }
+              default { "curl avslutades med kod $code." }
+            }
+          }
+
+          $exe = (Get-ChildItem release\WinKey-Setup-*.exe | Select-Object -First 1).FullName
+          foreach ($f in @($exe, "release\web\winkey-icon.png", "release\web\index.html", "release\web\version.json")) {
+            Write-Host "Laddar upp $(Split-Path $f -Leaf)"
+            $err = & curl.exe --fail --silent --show-error --ssl-reqd --ftp-create-dirs --ftp-pasv `
+                     --connect-timeout 30 --retry 2 -T $f $base --user $auth 2>&1
+            $code = $LASTEXITCODE
+            if ($code -ne 0) {
+              $text = Explain $code
+              Write-Host "::error title=Uppladdning till rolfit.se misslyckades::$text (curl ${code}: ${err}) Mapp: '$dir'. Formen på ROLFIT_FTP_HOST: '$shape'."
+              "## Uppladdningen till rolfit.se misslyckades`n`n**$text**`n`n``curl $code``: $err" >> $env:GITHUB_STEP_SUMMARY
+              exit 1
+            }
+          }
+          Write-Host "Publicerat: https://rolfit.se/program/winkey/"
+          "Publicerad: WinKey $v – https://rolfit.se/program/winkey/" >> $env:GITHUB_STEP_SUMMARY
+
+          # Programsidan rolfit.se/program/: lägg till eller uppdatera kortet för WinKey (text i installer/web/card.json).
+          # Sidan hämtas från servern, så kort som andra program lagt dit finns kvar.
+          $parent = $dir.Substring(0, $dir.LastIndexOf('/'))
+          $index = "programsida-index.html"
+          & curl.exe --fail --silent --show-error --ssl-reqd --ftp-pasv --connect-timeout 30 --retry 2 "ftp://$ftpHost/$parent/index.html" --user $auth -o $index
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "::warning title=Programsidan::Kunde inte hämta $parent/index.html (curl $LASTEXITCODE) – kortet på rolfit.se/program/ uppdaterades inte."
+          } else {
+            $result = (python installer/web/program_card.py $index | Select-Object -Last 1)
+            if ($LASTEXITCODE -ne 0) { Write-Host "::warning title=Programsidan::program_card.py misslyckades – sidan lämnades orörd." }
+            elseif ($result -eq 'changed') {
+              & curl.exe --fail --silent --show-error --ssl-reqd --ftp-pasv --connect-timeout 30 --retry 2 -T $index "ftp://$ftpHost/$parent/index.html" --user $auth
+              if ($LASTEXITCODE -ne 0) { Write-Host "::warning title=Programsidan::Uppladdningen av programsidan misslyckades (curl $LASTEXITCODE)." }
+              else { Write-Host "Kortet på https://rolfit.se/program/ är uppdaterat."; "Kortet för WinKey finns på https://rolfit.se/program/" >> $env:GITHUB_STEP_SUMMARY }
+            } else { Write-Host "Kortet på https://rolfit.se/program/ är redan aktuellt." }
+          }
+
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: WinKey-Windows
+          path: |
+            release/WinKey-Setup-*.exe
+            release/web/
+          retention-days: 7
+          compression-level: 0

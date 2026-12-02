@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0E1015">
+<title>WinKey – ladda ner | RolfIT</title>
+<meta name="description" content="WinKey för Windows: nyckeln till Windows dolda verktyg. Konsoler, kontrollpanelen, nätverkskommandon, PowerShell och specialmappar – ett klick bort. Gratis.">
+<link rel="icon" type="image/png" href="winkey-icon.png">
+<style>
+  :root {
+    --bg: #0E1015; --surface: #171A21; --surface2: #1D2029; --border: #272B35;
+    --text: #ECEEF3; --muted: #98A1B2; --accent: #4C8DFF;
+    --grad: linear-gradient(135deg, #4C8DFF 0%, #2563EB 55%, #1E40AF 100%);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background-image: radial-gradient(ellipse 900px 380px at 50% -120px, rgba(76,141,255,.22), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 60px; }
+  header { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  header img { width: 88px; height: 88px; border-radius: 22px; flex: none; }
+  header > div { flex: 1; min-width: 240px; }
+  h1 { margin: 0; font-size: clamp(30px, 6vw, 44px); line-height: 1.1; letter-spacing: -0.02em; }
+  h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { color: var(--muted); margin: 6px 0 0; font-size: 17px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-top: 26px; }
+  .download { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .ver { font-size: 22px; font-weight: 600; }
+  .ver small { color: var(--muted); font-weight: 400; font-size: 16px; margin-left: 6px; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 10px; background: var(--grad); color: #FFFFFF; font-weight: 700; font-size: 16px; text-decoration: none; white-space: nowrap; }
+  .btn:hover { opacity: .9; }
+  .btn svg { width: 18px; height: 18px; }
+  .note { color: var(--muted); font-size: 13.5px; margin: 16px 0 0; }
+  h2 { font-size: 20px; margin: 0 0 12px; }
+  h3 { font-size: 15px; margin: 16px 0 6px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+  h3:first-child { margin-top: 0; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 5px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 26px; }
+  .feat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .feat b { display: block; margin-bottom: 4px; }
+  .feat p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  details { border-top: 1px solid var(--border); padding: 12px 0; }
+  details:first-of-type { border-top: 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  summary small { color: var(--muted); font-weight: 400; margin-left: 8px; }
+  details ul, details p { margin-top: 8px; color: var(--muted); font-size: 14.5px; }
+  code { background: var(--surface2); padding: 1px 6px; border-radius: 5px; font-size: 13.5px; overflow-wrap: anywhere; }
+  .req { color: var(--muted); font-size: 14.5px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 14.5px; font-weight: 600; text-decoration: none; }
+  .back:hover { border-color: var(--accent); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 40px; text-align: center; }
+  @media (max-width: 560px) {
+    .wrap { padding: 28px 16px 48px; }
+    header img { width: 68px; height: 68px; border-radius: 17px; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../"><span aria-hidden="true">←</span> Alla program</a>
+  <header>
+    <img src="winkey-icon.png" alt="">
+    <div>
+      <h1>Win<span>Key</span></h1>
+      <p class="tag">Nyckeln till Windows dolda verktyg – enhetshanteraren, tjänster, regedit, Fjärrskrivbord, nätverkskommandon och mycket mer med ett klick. Gratis.</p>
+    </div>
+  </header>
+
+  <section class="card download">
+    <div>
+      <div class="ver">Version {{VERSION}} <small>{{TITLE}}</small></div>
+      <div class="meta">Publicerad {{DATE}} · {{SIZE}} · Windows 10 och 11 (64-bitars)</div>
+    </div>
+    <a class="btn" href="{{FILE}}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+      Ladda ner
+    </a>
+  </section>
+  <p class="note">Kör filen och följ guiden. Inga administratörsrättigheter behövs, och .NET följer med.
+    Under installationen kan du välja om WinKey ska starta med Windows.
+    Varnar Windows SmartScreen klickar du på <em>Mer information</em> → <em>Kör ändå</em>.
+    Nya versioner hämtar du här – installera bara ovanpå den gamla.</p>
+
+  <section class="card">
+    <h2>Nytt i version {{VERSION}}</h2>
+    {{NOTES}}
+  </section>
+
+  <div class="grid">
+    <div class="feat"><b>172 verktyg</b><p>Konsoler (.msc), kontrollpanelen (.cpl), systemverktyg, Windows-inställningar och specialmappar – sorterade i kategorier.</p></div>
+    <div class="feat"><b>Ett klick</b><p>Slipp komma ihåg devmgmt.msc eller ncpa.cpl. Klicka på kortet så startar verktyget – kopiera kommandot om du vill lära dig det.</p></div>
+    <div class="feat"><b>Win+Shift+K</b><p>Ta fram WinKey var du än är. Programmet ligger i systemfältet med dina favoriter i högerklicksmenyn.</p></div>
+    <div class="feat"><b>Nätverk och felsökning</b><p>ipconfig, ping, tracert, netstat, Wi-Fi-rapport, sfc, DISM och chkdsk – resultatet visas direkt.</p></div>
+    <div class="feat"><b>PowerShell och winget</b><p>Färdiga kommandon för diskarnas hälsa, Defender-status, processer – och uppdatera alla program på en gång.</p></div>
+    <div class="feat"><b>Kör-ruta och egna kommandon</b><p>Som Win+R fast med historik. Lägg till egna program, skript och mappar.</p></div>
+  </div>
+
+  <p class="req">WinKey startar bara Windows egna verktyg – inget skickas någonstans. Verktyg som kräver administratör är markerade med en sköld och Windows frågar om lov.</p>
+
+  {{HISTORY}}
+
+  <footer>© {{YEAR}} Torgersen · <a href="https://rolfit.se/">RolfIT</a></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+﻿LICENSAVTAL FÖR WINKEY (GRATISPROGRAM)
+
+WinKey © 2026 Rolf Torgersen (rolfit.se). Rättighetsinnehavare: Rolf Torgersen.
+
+Genom att installera eller använda WinKey godkänner du villkoren nedan.
+
+1. Licens
+WinKey är gratis. Du får installera och använda programmet på valfritt antal datorer, privat, i ditt arbete och i offentlig verksamhet, utan kostnad.
+
+2. Spridning
+Du får sprida installationsprogrammet vidare, under förutsättning att det sker oförändrat och utan avgift. Programmet får inte säljas eller ingå i en produkt som säljs utan skriftligt tillstånd.
+
+3. Begränsningar
+Du får inte ändra, dekompilera eller på annat sätt bakåtkompilera programvaran, utöver vad tvingande lag medger.
+
+4. Windows-verktyg
+WinKey startar verktyg och kommandon som finns i Windows. Vissa av dem (till exempel Registereditorn, DiskPart, Diskhantering och reparationskommandon) kan göra stora ändringar i datorn. Du ansvarar själv för hur du använder dem.
+
+5. Integritet
+WinKey skickar ingen information någonstans. Favoriter, historik och inställningar sparas bara lokalt på datorn.
+
+6. Ansvarsbegränsning
+Programvaran tillhandahålls kostnadsfritt och i befintligt skick, utan garantier. Rättighetsinnehavaren ansvarar inte för direkta eller indirekta skador eller dataförlust i den utsträckning lagen tillåter.
+
+7. Tredjepartskomponenter
+WinKey innehåller .NET (MIT-licens) från Microsoft.
