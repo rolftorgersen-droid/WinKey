@@ -3,6 +3,24 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
+## [1.1.0] – 2026-12-02
+
+### Nytt
+- **Snabbtangent Win+Shift+K** tar fram WinKey var du än är – tryck igen för att gömma det.
+- **Systemfältet**: krysset stänger WinKey till ikonen vid klockan. Vänsterklick visar fönstret, högerklick ger snabbmeny med Favoriter, Senast använda och Avsluta.
+- **Starta med Windows** (dolt i systemfältet) – kan slås på under Inställningar & om.
+- Bara en WinKey körs åt gången. Startas programmet igen tas det öppna fönstret fram.
+- **Kör kommando** – en egen Kör-ruta (som Win+R) med historik, val att visa resultatet i cmd och att köra som administratör. Ctrl+R öppnar den. Pil upp/ned bläddrar i historiken, Ctrl+Enter kör som administratör.
+- **Listvy** – växla mellan kort och kompakt lista (Ctrl+1 / Ctrl+2). Valet sparas.
+- **Ny kategori PowerShell & winget** med 18 färdiga kommandon: uppdatera alla program med winget, diskarnas hälsa, ledigt utrymme, nätverkskort, IP-konfiguration, anslutningstest, tjänster, mest CPU-krävande processer, installerade uppdateringar, Defender-status och snabbsökning, autostartprogram, senaste starttid, PowerShell-historik och WSL.
+- **Fler verktyg** i övriga kategorier: Windows Terminal, Volymmixer, Mobilitetscenter, ClearType, kalibrera skärmfärger, WMI-test, Windows Sandbox, licens- och aktiveringsinfo, DiskPart, Hyper-V-hanteraren, fjärrinställningar, BitLocker, Skapa återställningsenhet, Wi-Fi-kortets kapacitet, brandväggsprofiler, PathPing, net share/net use, BitLocker-status, drifttid, senaste omstarter, utvecklarinställningar, aktivering och Windows Backup. Totalt 172 verktyg.
+- Egna kommandon kan nu också köras i PowerShell.
+- Esc gömmer fönstret när sökrutan är tom.
+
+### Ändrat
+- Mörk rullgardinsmeny i dialogen för egna kommandon.
+- Kategorin Inställningar heter nu Windows-inställningar, och Om WinKey heter Inställningar & om.
+
 ## [1.0.0] – 2026-12-02
 
 ### Nytt

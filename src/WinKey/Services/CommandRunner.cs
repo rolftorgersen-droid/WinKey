@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using WinKey.Models;
 
 namespace WinKey.Services;
@@ -24,6 +25,52 @@ public static class CommandRunner
         }
     }
 
+    /// <summary>
+    /// Kör en fritt inskriven kommandorad, som Kör-rutan (Win+R).
+    /// inConsole = kör i cmd-fönster som står kvar, så att man ser resultatet.
+    /// </summary>
+    public static bool RunLine(string line, bool inConsole, bool admin)
+    {
+        line = line.Trim();
+        if (line.Length == 0) return true;
+
+        WinCommand cmd;
+        if (inConsole)
+        {
+            cmd = new WinCommand { Command = line, Kind = CommandKind.Console };
+        }
+        else
+        {
+            var (file, args) = SplitCommandLine(line);
+            string expanded = Environment.ExpandEnvironmentVariables(file);
+            cmd = Directory.Exists(expanded) && args.Length == 0
+                ? new WinCommand { Command = file, Kind = CommandKind.Folder }
+                : new WinCommand { Command = file, Arguments = args, Kind = CommandKind.Launch };
+        }
+        return Run(cmd, admin);
+    }
+
+    /// <summary>Delar upp "prog.exe arg1 arg2" eller "\"C:\Mapp med mellanslag\prog.exe\" arg".</summary>
+    public static (string File, string Args) SplitCommandLine(string line)
+    {
+        line = line.Trim();
+        if (line.StartsWith('"'))
+        {
+            int end = line.IndexOf('"', 1);
+            if (end > 0)
+                return (line[1..end], line[(end + 1)..].Trim());
+            return (line.Trim('"'), "");
+        }
+
+        // Hela raden är en befintlig fil eller mapp (sökväg med mellanslag utan citattecken).
+        string whole = Environment.ExpandEnvironmentVariables(line);
+        if (File.Exists(whole) || Directory.Exists(whole))
+            return (line, "");
+
+        int space = line.IndexOf(' ');
+        return space < 0 ? (line, "") : (line[..space], line[(space + 1)..].Trim());
+    }
+
     private static ProcessStartInfo CreateStartInfo(WinCommand cmd, bool admin)
     {
         string command = Environment.ExpandEnvironmentVariables(cmd.Command.Trim());
@@ -36,6 +83,10 @@ public static class CommandRunner
             CommandKind.Console => new ProcessStartInfo("cmd.exe",
                 "/k " + (string.IsNullOrWhiteSpace(cmd.Arguments) ? cmd.Command : $"{cmd.Command} {cmd.Arguments}")),
             CommandKind.Folder => new ProcessStartInfo("explorer.exe", Quote(command)),
+            // -NoExit håller fönstret öppet. Dubbla citattecken skyddas för kommandoraden.
+            CommandKind.PowerShell => new ProcessStartInfo("powershell.exe",
+                "-NoExit -NoProfile -ExecutionPolicy Bypass -Command " +
+                (string.IsNullOrWhiteSpace(cmd.Arguments) ? cmd.Command : $"{cmd.Command} {cmd.Arguments}").Replace("\"", "\\\"")),
             _ => new ProcessStartInfo(command, args)
         };
 

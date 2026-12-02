@@ -8,12 +8,13 @@ public static class Categories
     public const string ControlPanel = "Kontrollpanelen";
     public const string Network = "Nätverk & fjärr";
     public const string Repair = "Underhåll & reparation";
-    public const string Settings = "Inställningar";
+    public const string Settings = "Windows-inställningar";
     public const string Folders = "Mappar";
+    public const string PowerShell = "PowerShell & winget";
     public const string Custom = "Egna kommandon";
 
     public static readonly string[] BuiltIn =
-        [Consoles, SystemTools, ControlPanel, Network, Repair, Settings, Folders];
+        [Consoles, SystemTools, ControlPanel, Network, Repair, PowerShell, Settings, Folders];
 
     public static string GlyphFor(string category) => category switch
     {
@@ -24,6 +25,7 @@ public static class Categories
         Repair => "\uE90F",        // Repair
         Settings => "\uE115",      // Setting (kugghjul)
         Folders => "\uE8B7",       // Folder
+        PowerShell => "\uE756",    // CommandPrompt
         Custom => "\uE710",        // Add
         _ => "\uE756"              // CommandPrompt
     };

@@ -15,6 +15,9 @@ public static class CommandCatalog
     private static WinCommand F(string id, string name, string path, string desc)
         => new() { Id = id, Name = name, Command = path, Description = desc, Category = Folders, Kind = CommandKind.Folder };
 
+    private static WinCommand P(string id, string name, string ps, string desc, bool admin = false)
+        => new() { Id = id, Name = name, Command = ps, Description = desc, Category = PowerShell, RequiresAdmin = admin, Kind = CommandKind.PowerShell };
+
     private static WinCommand Cpl(string id, string name, string cpl, string desc, bool admin = false)
         => L(id, name, "control.exe", cpl, desc, ControlPanel, admin);
 
@@ -39,6 +42,7 @@ public static class CommandCatalog
         L("printmanagement", "Utskriftshantering", "printmanagement.msc", "", "Skrivare, drivrutiner och skrivarportar. Kräver Pro eller högre.", Consoles, true),
         L("rsop", "Resulterande principer", "rsop.msc", "", "Visar vilka grupprinciper som faktiskt gäller på datorn.", Consoles, true),
         L("comexp", "Komponenttjänster", "comexp.msc", "", "COM+, DCOM-inställningar och lokala tjänster.", Consoles, true),
+        L("virtmgmt", "Hyper-V-hanteraren", "virtmgmt.msc", "", "Virtuella maskiner. Kräver att Hyper-V är aktiverat (Windows Pro).", Consoles, true),
         L("wmimgmt", "WMI-kontroll", "wmimgmt.msc", "", "Inställningar och säkerhet för WMI.", Consoles, true),
 
         // ── Systemverktyg ───────────────────────────────────────────────
@@ -67,6 +71,18 @@ public static class CommandCatalog
         L("iscsi", "iSCSI-initieraren", "iscsicpl.exe", "", "Anslut till iSCSI-lagring, t.ex. en Synology NAS.", SystemTools, true),
         L("sigverif", "Verifiering av filsignaturer", "sigverif.exe", "", "Hittar osignerade systemfiler och drivrutiner.", SystemTools),
         L("fsquirt", "Bluetooth-filöverföring", "fsquirt.exe", "", "Skicka eller ta emot filer via Bluetooth.", SystemTools),
+        L("wt", "Windows Terminal", "wt.exe", "", "Moderna terminalen med flikar för cmd, PowerShell och WSL.", SystemTools),
+        L("wtadmin", "Windows Terminal (admin)", "wt.exe", "", "Windows Terminal med administratörsrättigheter.", SystemTools, true),
+        L("sndvol", "Volymmixer", "sndvol.exe", "", "Klassiska volymmixern – ljudnivå per program.", SystemTools),
+        L("mblctr", "Mobilitetscenter", "mblctr.exe", "", "Ljusstyrka, batteri och presentationsläge (bärbara datorer).", SystemTools),
+        L("cttune", "ClearType-justering", "cttune.exe", "", "Gör texten skarpare på skärmen.", SystemTools),
+        L("dccw", "Kalibrera skärmfärger", "dccw.exe", "", "Guide för gamma, ljusstyrka, kontrast och färgbalans.", SystemTools),
+        L("colorcpl", "Färghantering", "colorcpl.exe", "", "Färgprofiler (ICC) för skärmar och skrivare.", SystemTools),
+        L("wbemtest", "WMI-test", "wbemtest.exe", "", "Kör WMI-frågor direkt – för felsökning och utveckling.", SystemTools, true),
+        L("sandbox", "Windows Sandbox", "WindowsSandbox.exe", "", "Isolerad engångs-Windows för att testa program. Aktiveras under Windows-funktioner (Pro).", SystemTools),
+        L("slmgr", "Licens- och aktiveringsinfo", "slmgr.vbs", "/dli", "Visar Windows-licens och aktiveringsstatus.", SystemTools),
+        L("slmgrxpr", "Aktiveringens giltighet", "slmgr.vbs", "/xpr", "Visar om Windows är permanent aktiverat.", SystemTools),
+        L("diskpart", "DiskPart", "diskpart.exe", "", "Avancerad diskhantering i textläge. Var mycket försiktig – kan radera diskar.", SystemTools, true),
         L("eudcedit", "Teckenredigeraren", "eudcedit.exe", "", "Rita egna tecken.", SystemTools),
 
         // ── Kontrollpanelen ─────────────────────────────────────────────
@@ -90,6 +106,10 @@ public static class CommandCatalog
         L("fonts", "Teckensnitt", "control.exe", "fonts", "Visa, installera och ta bort teckensnitt.", ControlPanel),
         L("admintools", "Windows-verktyg", "control.exe", "admintools", "Mappen med alla administrativa verktyg.", ControlPanel),
         L("userpasswords", "Användarkonton", "control.exe", "userpasswords", "Kontrollpanelens kontohantering.", ControlPanel),
+        L("sysremote", "Fjärrinställningar", "SystemPropertiesRemote.exe", "", "Tillåt fjärrskrivbord och fjärrhjälp till den här datorn.", ControlPanel, true),
+        L("bitlocker", "BitLocker-diskkryptering", "control.exe", "/name Microsoft.BitLockerDriveEncryption", "Slå på/av BitLocker och spara återställningsnyckel. Kräver Pro.", ControlPanel),
+        L("sdclt", "Säkerhetskopiering (Windows 7)", "sdclt.exe", "", "Systemavbildning och den äldre säkerhetskopieringen.", ControlPanel),
+        L("recoverydrive", "Skapa återställningsenhet", "RecoveryDrive.exe", "", "Gör ett USB-minne som kan starta och reparera Windows.", ControlPanel, true),
         L("hdwwiz", "Lägg till äldre maskinvara", "hdwwiz.exe", "", "Installera drivrutin manuellt för äldre hårdvara.", ControlPanel, true),
 
         // ── Nätverk & fjärr ─────────────────────────────────────────────
@@ -108,6 +128,11 @@ public static class CommandCatalog
         C("getmac", "MAC-adresser", "getmac /v", "MAC-adress för varje nätverkskort.", Network),
         C("wlanprofiles", "Sparade Wi-Fi-nätverk", "netsh wlan show profiles", "Alla Wi-Fi-nätverk som datorn har sparat.", Network),
         C("wlaninterfaces", "Wi-Fi-status", "netsh wlan show interfaces", "Signalstyrka, kanal, hastighet och vilket nät du är ansluten till.", Network),
+        C("wlandrivers", "Wi-Fi-kortets kapacitet", "netsh wlan show drivers", "Vilka Wi-Fi-standarder och band nätverkskortet stöder.", Network),
+        C("fwprofiles", "Brandväggsprofiler", "netsh advfirewall show allprofiles", "Status för brandväggen i domän-, privat och offentligt nätverk.", Network),
+        C("pathping", "PathPing", "pathping 8.8.8.8", "Som tracert men mäter paketförlust per hopp (tar några minuter).", Network),
+        C("netshare", "Delade mappar (lista)", "net share", "Visar alla utdelningar på datorn.", Network),
+        C("netuse", "Anslutna nätverksenheter", "net use", "Visar mappade nätverksenheter, t.ex. mot en NAS.", Network),
         C("wlanreport", "Wi-Fi-rapport", "netsh wlan show wlanreport", "Skapar en HTML-rapport över Wi-Fi-historik och avbrott (sökvägen visas i fönstret).", Network, true),
 
         // ── Underhåll & reparation ──────────────────────────────────────
@@ -124,8 +149,31 @@ public static class CommandCatalog
         L("dfrgui", "Optimera enheter", "dfrgui.exe", "", "Defragmentera hårddiskar och kör TRIM på SSD.", Repair),
         L("rstrui", "Systemåterställning", "rstrui.exe", "", "Återställ datorn till en tidigare återställningspunkt.", Repair, true),
         L("mdsched", "Minnesdiagnostik", "mdsched.exe", "", "Testar RAM-minnet vid nästa omstart.", Repair, true),
+        C("bitlockerstatus", "BitLocker-status", "manage-bde -status", "Krypteringsstatus för alla diskar.", Repair, true),
+        C("uptime", "Drifttid sedan omstart", "net statistics workstation", "Raden ”Statistik sedan” visar när datorn startades senast.", Repair),
+        C("lastshutdown", "Senaste omstart (händelselogg)", "wevtutil qe System /q:\"*[System[(EventID=1074)]]\" /c:5 /rd:true /f:text", "De fem senaste avstängningarna/omstarterna och vad som orsakade dem.", Repair),
         L("recovery", "Återställning / avancerad start", "ms-settings:recovery", "", "Starta om till avancerad start eller återställ datorn.", Repair),
         L("troubleshoot", "Felsökare", "ms-settings:troubleshoot", "", "Windows inbyggda felsökare.", Repair),
+
+        // ── PowerShell & winget ─────────────────────────────────────────
+        C("wingetupgrade", "Program som kan uppdateras", "winget upgrade", "Listar installerade program som har nyare versioner (winget).", PowerShell),
+        C("wingetupgradeall", "Uppdatera alla program", "winget upgrade --all", "Uppdaterar alla program som winget hittar. Vissa kan fråga om administratör.", PowerShell),
+        C("wingetlist", "Installerade program (winget)", "winget list", "Alla installerade program med version och källa.", PowerShell),
+        P("computerinfo", "Datorinformation", "Get-ComputerInfo | Select-Object CsName,WindowsProductName,WindowsVersion,OsBuildNumber,CsManufacturer,CsModel,CsTotalPhysicalMemory,BiosSMBIOSBIOSVersion", "Datornamn, Windows-version, tillverkare, modell, minne och BIOS.", false),
+        P("physicaldisk", "Diskarnas hälsa", "Get-PhysicalDisk | Format-Table FriendlyName,MediaType,BusType,HealthStatus,OperationalStatus,@{n='GB';e={[math]::Round($_.Size/1GB)}} -AutoSize", "Hälsostatus för hårddiskar och SSD:er.", false),
+        P("volumes", "Diskar och ledigt utrymme", "Get-Volume | Where-Object DriveLetter | Format-Table DriveLetter,FileSystemLabel,FileSystem,HealthStatus,@{n='Ledigt GB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='Totalt GB';e={[math]::Round($_.Size/1GB,1)}} -AutoSize", "Alla enheter med filsystem och ledigt utrymme.", false),
+        P("netadapter", "Nätverkskort", "Get-NetAdapter | Format-Table Name,InterfaceDescription,Status,LinkSpeed,MacAddress -AutoSize", "Alla nätverkskort med status, hastighet och MAC-adress.", false),
+        P("netip", "IP-adresser", "Get-NetIPConfiguration", "IP, gateway och DNS per nätverkskort i läsbar form.", false),
+        P("testnet", "Testa anslutning (port 443)", "Test-NetConnection google.se -Port 443", "Testar DNS, ping och att port 443 (HTTPS) går att nå.", false),
+        P("services_running", "Tjänster som körs", "Get-Service | Where-Object Status -eq 'Running' | Sort-Object DisplayName | Format-Table Name,DisplayName -AutoSize", "Alla Windows-tjänster som körs just nu.", false),
+        P("topcpu", "Mest CPU-krävande processer", "Get-Process | Sort-Object CPU -Descending | Select-Object -First 15 Name,Id,CPU,@{n='Minne MB';e={[math]::Round($_.WorkingSet64/1MB)}} | Format-Table -AutoSize", "De 15 processer som använt mest processortid.", false),
+        P("hotfix", "Installerade uppdateringar", "Get-HotFix | Sort-Object InstalledOn -Descending | Format-Table HotFixID,Description,InstalledOn -AutoSize", "Windows-uppdateringar (KB) sorterade på datum.", false),
+        P("defenderstatus", "Defender-status", "Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureLastUpdated,QuickScanEndTime,FullScanEndTime", "Virusskyddets status och när det senast uppdaterades och skannade.", false),
+        P("defenderquick", "Defender snabbsökning", "Start-MpScan -ScanType QuickScan; 'Snabbsökningen är klar.'", "Kör en snabbsökning efter skadlig kod.", true),
+        P("startupitems", "Autostartprogram (lista)", "Get-CimInstance Win32_StartupCommand | Format-Table Name,Command,Location -AutoSize -Wrap", "Program som startar automatiskt och var de är registrerade.", false),
+        P("bootevents", "Senaste starttid", "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime", "När datorn startades senast.", false),
+        P("pshistory", "PowerShell-historik", "Get-Content (Get-PSReadLineOption).HistorySavePath -Tail 50", "De 50 senaste kommandona du skrivit i PowerShell.", false),
+        P("wsllist", "WSL-distributioner", "wsl --list --verbose", "Installerade Linux-distributioner i WSL och deras status.", false),
 
         // ── Inställningar (ms-settings) ─────────────────────────────────
         L("winupdate", "Windows Update", "ms-settings:windowsupdate", "", "Sök efter och installera uppdateringar.", Settings),
@@ -141,6 +189,9 @@ public static class CommandCatalog
         L("vpn", "VPN", "ms-settings:network-vpn", "", "Windows inbyggda VPN-anslutningar.", Settings),
         L("defender", "Windows-säkerhet", "windowsdefender:", "", "Virusskydd, brandvägg och enhetssäkerhet.", Settings),
         L("privacy", "Sekretess", "ms-settings:privacy", "", "Behörigheter för kamera, mikrofon, plats m.m.", Settings),
+        L("developers", "För utvecklare", "ms-settings:developers", "", "Utvecklarläge, sudo och terminalinställningar.", Settings),
+        L("activation", "Aktivering", "ms-settings:activation", "", "Windows-aktivering och byte av produktnyckel.", Settings),
+        L("backup", "Windows Backup", "ms-settings:backup", "", "Säkerhetskopiering till OneDrive.", Settings),
         L("about", "Om datorn", "ms-settings:about", "", "Datornamn, Windows-utgåva och specifikationer.", Settings),
 
         // ── Mappar ──────────────────────────────────────────────────────

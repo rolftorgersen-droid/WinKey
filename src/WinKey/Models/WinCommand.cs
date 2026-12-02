@@ -12,7 +12,9 @@ public enum CommandKind
     /// <summary>Körs i ett kommandofönster som står kvar öppet (cmd /k).</summary>
     Console,
     /// <summary>Öppnar en mapp i Utforskaren (miljövariabler och shell: fungerar).</summary>
-    Folder
+    Folder,
+    /// <summary>Körs i ett PowerShell-fönster som står kvar öppet.</summary>
+    PowerShell
 }
 
 public sealed class WinCommand : INotifyPropertyChanged
@@ -34,6 +36,8 @@ public sealed class WinCommand : INotifyPropertyChanged
     {
         get
         {
+            if (Kind == CommandKind.PowerShell)
+                return string.IsNullOrWhiteSpace(Arguments) ? Command : $"{Command} {Arguments}";
             if (Kind == CommandKind.Launch &&
                 Command.Equals("control.exe", StringComparison.OrdinalIgnoreCase) &&
                 Arguments.EndsWith(".cpl", StringComparison.OrdinalIgnoreCase))

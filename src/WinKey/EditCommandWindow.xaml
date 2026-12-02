@@ -16,6 +16,7 @@
             <ComboBoxItem Content="Starta program, fil eller kommando (som Kör-rutan, Win+R)"/>
             <ComboBoxItem Content="Kör i kommandofönster (cmd) – resultatet visas"/>
             <ComboBoxItem Content="Öppna mapp i Utforskaren"/>
+            <ComboBoxItem Content="Kör i PowerShell – resultatet visas"/>
         </ComboBox>
 
         <TextBlock Text="Kommando, program eller mapp" Foreground="{StaticResource TextDim}" Margin="0,12,0,4"/>
@@ -27,7 +28,7 @@
             <TextBox x:Name="CommandBox" Style="{StaticResource Input}" FontFamily="{StaticResource MonoFont}"/>
             <Button Grid.Column="1" Style="{StaticResource Btn}" Content="Bläddra…" Margin="8,0,0,0" Click="Browse_Click"/>
         </Grid>
-        <TextBlock Text="Exempel: notepad.exe · services.msc · ncpa.cpl · ms-settings:display · %APPDATA%\Program · C:\Skript\backup.bat"
+        <TextBlock Text="Exempel: notepad.exe · services.msc · ncpa.cpl · ms-settings:display · %APPDATA%\Program · C:\Skript\backup.bat · Get-Service"
                    Foreground="#FF6B7484" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
         <TextBlock Text="Argument (valfritt)" Foreground="{StaticResource TextDim}" Margin="0,12,0,4"/>

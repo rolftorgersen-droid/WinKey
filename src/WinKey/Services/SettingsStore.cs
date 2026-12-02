@@ -9,6 +9,21 @@ public sealed class UserData
     public List<string> Favorites { get; set; } = [];
     public List<string> Recent { get; set; } = [];
     public List<WinCommand> CustomCommands { get; set; } = [];
+
+    /// <summary>Kommandon som körts i Kör-rutan, senaste först.</summary>
+    public List<string> RunHistory { get; set; } = [];
+
+    /// <summary>"cards" eller "list".</summary>
+    public string ViewMode { get; set; } = "cards";
+
+    /// <summary>Krysset stänger till systemfältet i stället för att avsluta.</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    /// <summary>Win+Shift+K tar fram WinKey.</summary>
+    public bool HotkeyEnabled { get; set; } = true;
+
+    /// <summary>Har användaren fått info om att WinKey ligger kvar i systemfältet?</summary>
+    public bool TrayHintShown { get; set; }
 }
 
 /// <summary>Sparar favoriter, senast använda och egna kommandon i %APPDATA%\WinKey\settings.json.</summary>
@@ -60,6 +75,17 @@ public sealed class SettingsStore
         Data.Recent.Insert(0, id);
         if (Data.Recent.Count > MaxRecent)
             Data.Recent.RemoveRange(MaxRecent, Data.Recent.Count - MaxRecent);
+        Save();
+    }
+
+    public const int MaxRunHistory = 25;
+
+    public void AddRunHistory(string commandLine)
+    {
+        Data.RunHistory.RemoveAll(h => h.Equals(commandLine, StringComparison.OrdinalIgnoreCase));
+        Data.RunHistory.Insert(0, commandLine);
+        if (Data.RunHistory.Count > MaxRunHistory)
+            Data.RunHistory.RemoveRange(MaxRunHistory, Data.RunHistory.Count - MaxRunHistory);
         Save();
     }
 

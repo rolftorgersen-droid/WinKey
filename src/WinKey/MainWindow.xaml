@@ -11,24 +11,44 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-        <!-- ── Kort för ett kommando ── -->
+        <!-- ── Högerklicksmeny för ett verktyg (delas av kort och lista) ── -->
+        <ContextMenu x:Key="CmdMenu" x:Shared="False">
+            <MenuItem Header="Starta" Click="Menu_Run" FontWeight="SemiBold"/>
+            <MenuItem Header="Starta som administratör" Click="Menu_RunAdmin"/>
+            <Separator/>
+            <MenuItem Header="Kopiera kommando" Click="Menu_Copy"/>
+            <MenuItem Header="Favorit på/av" Click="Menu_Favorite"/>
+            <Separator Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}"/>
+            <MenuItem Header="Redigera…" Click="Menu_Edit" Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}"/>
+            <MenuItem Header="Ta bort" Click="Menu_Delete" Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}"/>
+        </ContextMenu>
+
+        <!-- Stjärnknappens ikon -->
+        <Style x:Key="StarGlyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+            <Setter Property="Text" Value="&#xE734;"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsFavorite}" Value="True">
+                    <Setter Property="Text" Value="&#xE735;"/>
+                    <Setter Property="Foreground" Value="{StaticResource Gold}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <ItemsPanelTemplate x:Key="CardsPanel">
+            <WrapPanel Orientation="Horizontal"/>
+        </ItemsPanelTemplate>
+        <ItemsPanelTemplate x:Key="ListPanel">
+            <StackPanel Orientation="Vertical"/>
+        </ItemsPanelTemplate>
+
+        <!-- ── Kortvy ── -->
         <DataTemplate x:Key="CommandCard">
             <Border x:Name="CardBorder" Width="320" Height="138" Margin="6" Padding="14,12"
                     Background="{StaticResource Card}" BorderBrush="{StaticResource Border}" BorderThickness="1"
                     CornerRadius="10" Cursor="Hand" MouseLeftButtonUp="Card_Click"
+                    ContextMenu="{StaticResource CmdMenu}"
                     ToolTip="Klicka för att starta – högerklicka för fler val">
-                <Border.ContextMenu>
-                    <ContextMenu>
-                        <MenuItem Header="Starta" Click="Menu_Run" FontWeight="SemiBold"/>
-                        <MenuItem Header="Starta som administratör" Click="Menu_RunAdmin"/>
-                        <Separator/>
-                        <MenuItem Header="Kopiera kommando" Click="Menu_Copy"/>
-                        <MenuItem Header="Favorit på/av" Click="Menu_Favorite"/>
-                        <Separator Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}"/>
-                        <MenuItem Header="Redigera…" Click="Menu_Edit" Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}"/>
-                        <MenuItem Header="Ta bort" Click="Menu_Delete" Visibility="{Binding IsCustom, Converter={StaticResource BoolToVis}}"/>
-                    </ContextMenu>
-                </Border.ContextMenu>
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -36,7 +56,6 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Rubrikrad -->
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -55,27 +74,13 @@
                                    ToolTip="Kräver administratör – Windows frågar om lov"
                                    Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVis}}"/>
                         <Button Grid.Column="3" Style="{StaticResource IconBtn}" Click="Favorite_Click" ToolTip="Favorit">
-                            <TextBlock FontFamily="{StaticResource IconFont}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="&#xE734;"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsFavorite}" Value="True">
-                                                <Setter Property="Text" Value="&#xE735;"/>
-                                                <Setter Property="Foreground" Value="{StaticResource Gold}"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
+                            <TextBlock Style="{StaticResource StarGlyph}"/>
                         </Button>
                     </Grid>
 
-                    <!-- Beskrivning -->
                     <TextBlock Grid.Row="1" Text="{Binding Description}" Foreground="{StaticResource TextDim}"
                                FontSize="12.5" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,8,0,6"/>
 
-                    <!-- Kommando -->
                     <Grid Grid.Row="2">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -98,6 +103,72 @@
                 </Trigger>
             </DataTemplate.Triggers>
         </DataTemplate>
+
+        <!-- ── Listvy ── -->
+        <DataTemplate x:Key="CommandRow">
+            <Border x:Name="RowBorder" Height="40" Margin="6,1" Padding="10,0" CornerRadius="6"
+                    Background="Transparent" Cursor="Hand" MouseLeftButtonUp="Card_Click"
+                    ContextMenu="{StaticResource CmdMenu}" ToolTip="{Binding Description}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32"/>
+                        <ColumnDefinition Width="250"/>
+                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="26"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Glyph}" FontFamily="{StaticResource IconFont}" FontSize="14"
+                               Foreground="#FF64B5F6" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Column="2" Text="{Binding DisplayCommand}" FontFamily="{StaticResource MonoFont}"
+                               FontSize="12" Foreground="#FF80CBC4" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Description}" FontSize="12.5" Foreground="{StaticResource TextDim}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="4" Text="&#xEA18;" FontFamily="{StaticResource IconFont}" FontSize="13"
+                               Foreground="{StaticResource Shield}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                               Visibility="{Binding RequiresAdmin, Converter={StaticResource BoolToVis}}"/>
+                    <Button Grid.Column="5" Style="{StaticResource IconBtn}" Click="Favorite_Click" ToolTip="Favorit">
+                        <TextBlock Style="{StaticResource StarGlyph}"/>
+                    </Button>
+                    <Button Grid.Column="6" Style="{StaticResource IconBtn}" Content="&#xE8C8;"
+                            Click="Copy_Click" ToolTip="Kopiera kommando"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <Trigger SourceName="RowBorder" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="RowBorder" Property="Background" Value="{StaticResource CardHover}"/>
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Historiklistan i Kör-rutan -->
+        <Style x:Key="HistoryItem" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{StaticResource Text}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="5" Padding="10,7">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE81C;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                           Foreground="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding}" FontFamily="{StaticResource MonoFont}" FontSize="13"
+                                           Foreground="#FF80CBC4" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CardHover}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Grid>
@@ -147,6 +218,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock x:Name="PageTitle" Text="Alla verktyg" FontSize="24" FontWeight="SemiBold"/>
@@ -161,7 +233,17 @@
                     </StackPanel>
                 </Button>
 
-                <Grid Grid.Column="2" Width="300" VerticalAlignment="Center">
+                <Border x:Name="ViewSwitch" Grid.Column="2" Background="#FF1B1E25" CornerRadius="7" Padding="2"
+                        Margin="0,0,12,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton x:Name="CardsToggle" Style="{StaticResource SegBtn}" Content="&#xE80A;"
+                                      ToolTip="Kortvy (Ctrl+1)" Click="CardsToggle_Click"/>
+                        <ToggleButton x:Name="ListToggle" Style="{StaticResource SegBtn}" Content="&#xE8FD;"
+                                      ToolTip="Listvy (Ctrl+2)" Click="ListToggle_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Column="3" Width="300" VerticalAlignment="Center">
                     <TextBox x:Name="SearchBox" Style="{StaticResource Input}" Padding="32,7,8,7"
                              TextChanged="SearchBox_TextChanged" KeyDown="SearchBox_KeyDown"/>
                     <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13"
@@ -172,16 +254,11 @@
                 </Grid>
             </Grid>
 
-            <!-- Kortlista -->
+            <!-- Kort/lista -->
             <ScrollViewer x:Name="CardScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled" Padding="22,0,22,12">
-                <ItemsControl x:Name="CardList" ItemTemplate="{StaticResource CommandCard}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
+                <ItemsControl x:Name="CardList" ItemTemplate="{StaticResource CommandCard}"
+                              ItemsPanel="{StaticResource CardsPanel}"/>
             </ScrollViewer>
 
             <!-- Tomt läge -->
@@ -193,7 +270,66 @@
                            TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0"/>
             </StackPanel>
 
-            <!-- Om -->
+            <!-- Kör kommando -->
+            <Grid x:Name="RunPanel" Grid.Row="1" Visibility="Collapsed" Margin="28,6,28,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid>
+                        <TextBox x:Name="RunBox" Style="{StaticResource Input}" FontFamily="{StaticResource MonoFont}"
+                                 FontSize="15" Padding="38,10,10,10" KeyDown="RunBox_KeyDown" TextChanged="RunBox_TextChanged"/>
+                        <TextBlock Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                   Foreground="{StaticResource Accent}" Margin="13,0,0,0" VerticalAlignment="Center"
+                                   IsHitTestVisible="False"/>
+                        <TextBlock x:Name="RunHint" Text="Skriv ett kommando, t.ex.  devmgmt.msc  eller  ping 192.168.1.1"
+                                   FontFamily="{StaticResource MonoFont}" FontSize="14" Foreground="#FF5B6474"
+                                   Margin="40,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                    </Grid>
+                    <Button Grid.Column="1" Style="{StaticResource AccentBtn}" Margin="10,0,0,0" Padding="22,10"
+                            Click="RunButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center"/>
+                            <TextBlock Text="Kör" Margin="8,0,0,0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="2,12,0,0">
+                    <CheckBox x:Name="RunInConsole" Content="Visa resultatet i kommandofönster (cmd)" VerticalContentAlignment="Center"/>
+                    <CheckBox x:Name="RunAsAdmin" Content="Som administratör" Margin="24,0,0,0" VerticalContentAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Grid.Row="2" TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextDim}" Margin="2,10,0,0"
+                           Text="Fungerar som Kör-rutan (Win+R): program, .msc, .cpl, ms-settings:, mappar och webbadresser. Kryssa i cmd för kommandon som ipconfig, ping och netstat så att du ser resultatet. Enter kör, Ctrl+Enter kör som administratör."/>
+
+                <Grid Grid.Row="3" Margin="2,22,0,6">
+                    <TextBlock Text="Historik" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <Button Style="{StaticResource Btn}" Content="Rensa historik" HorizontalAlignment="Right"
+                            Padding="10,5" FontSize="12" Click="ClearHistory_Click"/>
+                </Grid>
+
+                <Grid Grid.Row="4">
+                    <ListBox x:Name="HistoryList" Background="Transparent" BorderThickness="0"
+                             ItemContainerStyle="{StaticResource HistoryItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             PreviewMouseLeftButtonUp="HistoryList_Click" MouseDoubleClick="HistoryList_DoubleClick"
+                             ToolTip="Klicka för att fylla i – dubbelklicka för att köra"/>
+                    <TextBlock x:Name="HistoryEmpty" Text="Kommandon du kör hamnar här." Foreground="{StaticResource TextDim}"
+                               FontSize="13" Margin="10,8,0,0" VerticalAlignment="Top"/>
+                </Grid>
+            </Grid>
+
+            <!-- Om + inställningar -->
             <ScrollViewer x:Name="AboutPanel" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="28,10,28,20" MaxWidth="640" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal">
@@ -204,7 +340,23 @@
                         </StackPanel>
                     </StackPanel>
                     <TextBlock TextWrapping="Wrap" FontSize="14" Margin="0,22,0,0" LineHeight="21"
-                               Text="Nyckeln till Windows dolda verktyg. WinKey samlar konsoler, kontrollpanelsobjekt, systemverktyg, nätverkskommandon och genvägar till specialmappar på ett ställe – ett klick i stället för att komma ihåg kommandon som devmgmt.msc eller ncpa.cpl."/>
+                               Text="Nyckeln till Windows dolda verktyg. WinKey samlar konsoler, kontrollpanelsobjekt, systemverktyg, nätverkskommandon, PowerShell och genvägar till specialmappar på ett ställe – ett klick i stället för att komma ihåg kommandon som devmgmt.msc eller ncpa.cpl."/>
+
+                    <TextBlock Text="Inställningar" FontSize="16" FontWeight="SemiBold" Margin="0,26,0,10"/>
+                    <Border Background="{StaticResource Card}" CornerRadius="8" Padding="16,12">
+                        <StackPanel>
+                            <CheckBox x:Name="OptHotkey" Click="Options_Changed" Margin="0,0,0,10">
+                                <TextBlock><Run Text="Snabbtangent "/><Run Text="Win+Shift+K" FontWeight="SemiBold"/><Run Text=" tar fram WinKey var du än är"/></TextBlock>
+                            </CheckBox>
+                            <CheckBox x:Name="OptCloseToTray" Click="Options_Changed" Margin="0,0,0,10"
+                                      Content="Krysset stänger till systemfältet (WinKey ligger kvar vid klockan)"/>
+                            <CheckBox x:Name="OptStartup" Click="Options_Changed"
+                                      Content="Starta WinKey med Windows (dolt i systemfältet)"/>
+                            <TextBlock x:Name="HotkeyWarning" Foreground="#FFFFB020" FontSize="12" Margin="0,10,0,0"
+                                       TextWrapping="Wrap" Visibility="Collapsed"
+                                       Text="Snabbtangenten kunde inte registreras – ett annat program använder redan Win+Shift+K."/>
+                        </StackPanel>
+                    </Border>
 
                     <TextBlock Text="Så använder du WinKey" FontSize="16" FontWeight="SemiBold" Margin="0,26,0,8"/>
                     <TextBlock TextWrapping="Wrap" FontSize="13.5" Foreground="{StaticResource TextDim}" LineHeight="22">
@@ -212,14 +364,19 @@
                         • Högerklicka för att starta som administratör, kopiera kommandot eller göra det till favorit.<LineBreak/>
                         • Skölden betyder att verktyget kräver administratör – Windows frågar om lov.<LineBreak/>
                         • Ctrl+F söker, Enter startar första träffen och Esc rensar sökningen.<LineBreak/>
-                        • Under Egna kommandon kan du lägga till dina egna program och skript.
+                        • Ctrl+R öppnar Kör kommando. Ctrl+1 / Ctrl+2 växlar mellan kort och lista.<LineBreak/>
+                        • Win+Shift+K tar fram WinKey – tryck igen för att gömma det.<LineBreak/>
+                        • Under Egna kommandon kan du lägga till dina egna program, skript och mappar.
                     </TextBlock>
 
-                    <TextBlock Text="Dina inställningar" FontSize="16" FontWeight="SemiBold" Margin="0,26,0,8"/>
+                    <TextBlock Text="Dina inställningar sparas i" FontSize="16" FontWeight="SemiBold" Margin="0,26,0,8"/>
                     <TextBlock x:Name="DataFolderText" FontFamily="{StaticResource MonoFont}" FontSize="12.5"
                                Foreground="#FF80CBC4" TextWrapping="Wrap"/>
                     <Button Style="{StaticResource Btn}" Content="Öppna mappen" HorizontalAlignment="Left"
                             Margin="0,10,0,0" Click="OpenDataFolder_Click"/>
+
+                    <Button Style="{StaticResource Btn}" Content="Avsluta WinKey helt" HorizontalAlignment="Left"
+                            Margin="0,26,0,0" Click="ExitApp_Click"/>
 
                     <TextBlock Text="© 2026 RolfIT · rolfit.se" FontSize="12" Foreground="{StaticResource TextDim}" Margin="0,30,0,0"/>
                 </StackPanel>
