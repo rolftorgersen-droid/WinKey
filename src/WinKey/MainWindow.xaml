@@ -1,6 +1,7 @@
 <Window x:Class="WinKey.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:WinKey"
         Title="WinKey" Height="760" Width="1180" MinHeight="520" MinWidth="820"
         WindowStartupLocation="CenterScreen"
         Icon="Assets/WinKey.ico"
@@ -328,6 +329,9 @@
                                FontSize="13" Margin="10,8,0,0" VerticalAlignment="Top"/>
                 </Grid>
             </Grid>
+
+            <!-- Batteri & ström -->
+            <local:BatteryView x:Name="BatteryPanel" Grid.Row="1" Visibility="Collapsed"/>
 
             <!-- Om + inställningar -->
             <ScrollViewer x:Name="AboutPanel" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">

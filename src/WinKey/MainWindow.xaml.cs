@@ -16,6 +16,7 @@ namespace WinKey;
 public partial class MainWindow : Window
 {
     private const string RunKey = "run";
+    private const string BatteryKey = "battery";
 
     private readonly SettingsStore _store = new();
     private readonly ObservableCollection<NavEntry> _nav = [];
@@ -98,6 +99,7 @@ public partial class MainWindow : Window
         _nav.Add(new NavEntry(NavEntry.RecentKey, "Senast använda", "\uE81C"));
         _nav.Add(new NavEntry(NavEntry.AllKey, "Alla verktyg", "\uE8FD"));
         _nav.Add(new NavEntry(RunKey, "Kör kommando", "\uE768"));
+        _nav.Add(new NavEntry(BatteryKey, "Batteri & ström", "\uE83F"));
         foreach (var cat in Categories.BuiltIn)
             _nav.Add(new NavEntry(cat, cat, Categories.GlyphFor(cat)));
         _nav.Add(new NavEntry(Categories.Custom, Categories.Custom, "\uE70F"));
@@ -112,7 +114,7 @@ public partial class MainWindow : Window
             n.Count = n.Key switch
             {
                 NavEntry.FavoritesKey => AllCommands.Count(c => c.IsFavorite),
-                NavEntry.RecentKey or NavEntry.AboutKey or RunKey => 0,
+                NavEntry.RecentKey or NavEntry.AboutKey or RunKey or BatteryKey => 0,
                 NavEntry.AllKey => AllCommands.Count(),
                 _ => AllCommands.Count(c => c.Category == n.Key)
             };
@@ -148,18 +150,23 @@ public partial class MainWindow : Window
         string query = SearchBox.Text.Trim();
         bool about = query.Length == 0 && nav?.Key == NavEntry.AboutKey;
         bool run = query.Length == 0 && nav?.Key == RunKey;
-        bool cards = !about && !run;
+        bool battery = query.Length == 0 && nav?.Key == BatteryKey;
+        bool cards = !about && !run && !battery;
 
         AboutPanel.Visibility = about ? Visibility.Visible : Visibility.Collapsed;
         RunPanel.Visibility = run ? Visibility.Visible : Visibility.Collapsed;
+        BatteryPanel.Visibility = battery ? Visibility.Visible : Visibility.Collapsed;
+        if (battery && IsVisible) BatteryPanel.Start(); else BatteryPanel.Stop();
         CardScroller.Visibility = cards ? Visibility.Visible : Visibility.Collapsed;
         ViewSwitch.Visibility = cards ? Visibility.Visible : Visibility.Collapsed;
         AddButton.Visibility = query.Length == 0 && nav?.Key == Categories.Custom ? Visibility.Visible : Visibility.Collapsed;
 
-        if (about || run)
+        if (about || run || battery)
         {
-            PageTitle.Text = about ? "Inställningar & om" : "Kör kommando";
-            PageSubtitle.Text = about ? "" : "Som Win+R – men med historik och möjlighet att se resultatet";
+            PageTitle.Text = about ? "Inställningar & om" : run ? "Kör kommando" : "Batteri & ström";
+            PageSubtitle.Text = about ? ""
+                : run ? "Som Win+R – men med historik och möjlighet att se resultatet"
+                : "Laddning och urladdning live – uppdateras varannan sekund";
             EmptyPanel.Visibility = Visibility.Collapsed;
             CountText.Text = "";
             if (run) UpdateHistoryEmpty();
@@ -658,6 +665,9 @@ public partial class MainWindow : Window
         Topmost = false;
         Focus();
 
+        if (CurrentNav?.Key == BatteryKey && SearchBox.Text.Length == 0)
+            BatteryPanel.Start();
+
         if (CurrentNav?.Key == RunKey)
         {
             RunBox.Focus();
@@ -672,6 +682,7 @@ public partial class MainWindow : Window
 
     private void HideToTray()
     {
+        BatteryPanel.Stop(); // ingen mätning när ingen tittar
         Hide();
         if (!_store.Data.TrayHintShown)
         {

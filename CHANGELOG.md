@@ -3,6 +3,15 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
+## 1.2.0 – Batteri & ström (2026-12-12)
+
+### Nytt
+- **Batteri & ström** – ny sida i sidomenyn som visar laddningen live (uppdateras varannan sekund): om laddaren är ansluten, batterinivå i procent, laddning och urladdning i watt och batteriets spänning. Värdena läses via WMI (`BatteryStatus` och `Win32_Battery`).
+- Livegraf över laddning och urladdning de senaste 5 minuterna.
+- Knappen **Batterirapport** skapar Windows batterirapport (`powercfg /batteryreport`) och öppnar den – där syns batteriets hälsa, alltså nuvarande kapacitet jämfört med originalet.
+- På datorer utan batteri visas ”Ingen batteriinformation (stationär dator)”.
+- Mätningen körs bara när sidan är öppen och WinKey syns – inte i systemfältet.
+
 ## 1.1.0 – Systemfält, snabbtangent och Kör-ruta (2026-12-02)
 
 ### Nytt

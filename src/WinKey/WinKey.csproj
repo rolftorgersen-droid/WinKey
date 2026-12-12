@@ -21,6 +21,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- WMI för sidan Batteri & ström (root\wmi BatteryStatus, Win32_Battery). -->
+    <PackageReference Include="System.Management" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\WinKey.ico" />
     <Resource Include="Assets\logo.png" />
   </ItemGroup>

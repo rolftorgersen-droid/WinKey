@@ -1,0 +1,147 @@
+<UserControl x:Class="WinKey.BatteryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Foreground="{StaticResource Text}">
+
+    <UserControl.Resources>
+        <Style x:Key="TileLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+        </Style>
+        <Style x:Key="TileValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+        <Style x:Key="Tile" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Card}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="28,6,28,20">
+
+            <!-- Ingen batteriinformation -->
+            <Border x:Name="NoBatteryPanel" Style="{StaticResource Tile}" Margin="0" Padding="24,22" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE7F4;" FontFamily="{StaticResource IconFont}" FontSize="30"
+                               Foreground="#FF4A5263" VerticalAlignment="Center"/>
+                    <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Ingen batteriinformation (stationär dator)" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Datorn har inget batteri, eller så visar Windows inga batterivärden."
+                                   Foreground="{StaticResource TextDim}" FontSize="13" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <StackPanel x:Name="BatteryContent">
+                <!-- Livevärden -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Style="{StaticResource Tile}">
+                        <StackPanel>
+                            <TextBlock Text="Laddare ansluten" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="OnlineValue" Text="–" Style="{StaticResource TileValue}"/>
+                            <TextBlock x:Name="StateText" Text="" FontSize="12" Foreground="{StaticResource TextDim}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource Tile}">
+                        <StackPanel>
+                            <TextBlock Text="Batterinivå" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="PercentValue" Text="–" Style="{StaticResource TileValue}"/>
+                            <Border Height="6" CornerRadius="3" Background="#FF2E3440" Margin="0,8,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition x:Name="PercentFill" Width="0*"/>
+                                        <ColumnDefinition x:Name="PercentRest" Width="100*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="PercentBar" CornerRadius="3" Background="#FF4CAF50"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource Tile}">
+                        <StackPanel>
+                            <TextBlock Text="Laddning (in i batteriet)" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="ChargeValue" Text="–" Style="{StaticResource TileValue}" Foreground="#FF4CAF50"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="3" Style="{StaticResource Tile}">
+                        <StackPanel>
+                            <TextBlock Text="Urladdning (ur batteriet)" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="DischargeValue" Text="–" Style="{StaticResource TileValue}" Foreground="#FFFF9800"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="4" Style="{StaticResource Tile}" Margin="0">
+                        <StackPanel>
+                            <TextBlock Text="Spänning" Style="{StaticResource TileLabel}"/>
+                            <TextBlock x:Name="VoltageValue" Text="–" Style="{StaticResource TileValue}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <TextBlock x:Name="ErrorText" Foreground="#FFFFB020" FontSize="13" TextWrapping="Wrap"
+                           Margin="2,12,0,0" Visibility="Collapsed"/>
+
+                <!-- Livegraf -->
+                <Border Style="{StaticResource Tile}" Margin="0,16,0,0" Padding="16,14">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock x:Name="GraphTitle" Text="Laddning och urladdning – senaste 5 minuterna"
+                                       FontSize="14" FontWeight="SemiBold"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Rectangle Width="14" Height="3" Fill="#FF4CAF50" VerticalAlignment="Center"/>
+                                <TextBlock Text="Laddning" FontSize="12" Foreground="{StaticResource TextDim}" Margin="6,0,16,0"/>
+                                <Rectangle Width="14" Height="3" Fill="#FFFF9800" VerticalAlignment="Center"/>
+                                <TextBlock Text="Urladdning" FontSize="12" Foreground="{StaticResource TextDim}" Margin="6,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Canvas x:Name="Graph" Height="220" Margin="0,12,0,0" ClipToBounds="True"
+                                Background="Transparent" SizeChanged="Graph_SizeChanged"/>
+                        <TextBlock Text="Uppdateras varannan sekund medan sidan är öppen." FontSize="11.5"
+                                   Foreground="#FF6B7484" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Förklaring -->
+                <Border Style="{StaticResource Tile}" Margin="0,16,0,0" Background="#FF1A2230" BorderBrush="#FF24364F">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="16"
+                                   Foreground="#FF64B5F6" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                        <TextBlock TextWrapping="Wrap" FontSize="13.5" LineHeight="21" MaxWidth="900"
+                                   Text="Laddning visar bara det som går in i batteriet. Datorns egen förbrukning kommer till. Över ca 80 % saktar laddningen ner, det är normalt."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Batterirapport -->
+            <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                <Button x:Name="ReportButton" Style="{StaticResource AccentBtn}" Click="Report_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE9F9;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock Text="Batterirapport" Margin="8,0,0,0"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock x:Name="ReportStatus" Foreground="{StaticResource TextDim}" FontSize="12.5"
+                           VerticalAlignment="Center" Margin="14,0,0,0" TextWrapping="Wrap" MaxWidth="600"
+                           Text="Visar batteriets hälsa – nuvarande kapacitet jämfört med originalet."/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
