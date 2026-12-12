@@ -187,10 +187,10 @@
                 </Border>
 
                 <!-- Förklaring -->
-                <Border Style="{StaticResource Tile}" Margin="0,16,0,0" Background="#FF1A2230" BorderBrush="#FF24364F">
+                <Border Style="{StaticResource Tile}" Margin="0,16,0,0" Background="#FF2A1F18" BorderBrush="#FF4A3020">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="16"
-                                   Foreground="#FF64B5F6" VerticalAlignment="Top" Margin="0,2,12,0"/>
+                                   Foreground="#FFFF9F5A" VerticalAlignment="Top" Margin="0,2,12,0"/>
                         <TextBlock TextWrapping="Wrap" FontSize="13.5" LineHeight="21" MaxWidth="900"
                                    Text="Laddning visar bara det som går in i batteriet. Datorns egen förbrukning kommer till. Över ca 80 % saktar laddningen ner, det är normalt."/>
                     </StackPanel>
