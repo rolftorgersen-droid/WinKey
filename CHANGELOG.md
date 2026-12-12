@@ -3,6 +3,12 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
+## 1.3.2 – Nytt färgtema (2026-12-12)
+
+### Förbättrat
+- **Nytt tema** i orange som matchar programikonen – knappar, ikoner och infobox.
+- **Titelraden** längst upp har samma färger som programmet i Windows 11.
+
 ## 1.3.1 – Ny programikon (2026-12-12)
 
 ### Förbättrat
