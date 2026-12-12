@@ -3,6 +3,11 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
+## 1.3.1 – Ny programikon (2026-12-12)
+
+### Förbättrat
+- **Programikonen** är nu orange, så att WinKey är lättare att känna igen på skrivbordet och i aktivitetsfältet.
+
 ## 1.3.0 – Uppdateringar och versionshistorik (2026-12-12)
 
 ### Nytt
