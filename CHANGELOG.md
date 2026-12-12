@@ -3,10 +3,16 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
-## 1.2.1 – Förklaringar på batterisidan (2026-12-12)
+## 1.3.0 – Uppdateringar och versionshistorik (2026-12-12)
+
+### Nytt
+- **Uppdateringar** under Inställningar & om: knappen Sök efter uppdateringar visar om det finns en ny version på rolfit.se, med en lista över vad som är nytt.
+- **Ladda ner och installera** hämtar den nya versionen, kontrollerar filen (SHA-256) och startar installationen. Inställningar och favoriter finns kvar.
+- **Automatisk sökning** en gång per dag (kan stängas av). Finns en ny version visas en knapp i sidomenyn – och ett meddelande vid klockan om WinKey ligger i systemfältet.
+- **Versionshistorik** – alla versioner och vad som ändrats, direkt i programmet.
 
 ### Förbättrat
-- **Förklaringar på Batteri & ström**: håll muspekaren över rutorna Laddare ansluten, Batterinivå, Laddning, Urladdning och Spänning för en jordnära förklaring av vad som händer – med badkaret som liknelse, normala värden och räkneexempel (hur länge batteriet räcker vid en viss urladdning, watt = volt × ampere).
+- **Förklaringar på Batteri & ström**: håll muspekaren över rutorna Laddare ansluten, Batterinivå, Laddning, Urladdning och Spänning för en jordnära förklaring av vad som händer – med badkaret som liknelse, normala värden och räkneexempel.
 
 ## 1.2.0 – Batteri & ström (2026-12-12)
 

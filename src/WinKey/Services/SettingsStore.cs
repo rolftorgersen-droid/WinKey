@@ -22,6 +22,12 @@ public sealed class UserData
     /// <summary>Win+Shift+K tar fram WinKey.</summary>
     public bool HotkeyEnabled { get; set; } = true;
 
+    /// <summary>Sök efter nya versioner på rolfit.se en gång per dag.</summary>
+    public bool AutoUpdateCheck { get; set; } = true;
+
+    /// <summary>När WinKey senast sökte efter uppdateringar (UTC).</summary>
+    public DateTime? LastUpdateCheck { get; set; }
+
     /// <summary>Har användaren fått info om att WinKey ligger kvar i systemfältet?</summary>
     public bool TrayHintShown { get; set; }
 }

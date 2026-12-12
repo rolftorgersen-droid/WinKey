@@ -28,6 +28,8 @@ public partial class MainWindow : Window
     private List<WinCommand> _visible = [];
     private bool _exiting;
     private bool _loadingOptions;
+    private UpdateInfo? _availableUpdate;
+    private bool _updating;
 
     public MainWindow() : this(false) { }
 
@@ -59,6 +61,10 @@ public partial class MainWindow : Window
         ApplyViewMode(_store.Data.ViewMode, save: false);
         LoadOptions();
 
+        UpdateCurrent.Text = $"Du har version {AppInfo.Version}.";
+        string changelog = UpdateService.ChangelogToText(UpdateService.ReadEmbeddedChangelog());
+        ChangelogText.Text = changelog.Length > 0 ? changelog : "Versionshistoriken finns på rolfit.se/program/winkey/.";
+
         _statusTimer.Tick += (_, _) => { _statusTimer.Stop(); StatusText.Text = "Klar"; };
 
         // Systemfältet
@@ -80,6 +86,15 @@ public partial class MainWindow : Window
             new WindowInteropHelper(this).EnsureHandle(); // så att snabbtangenten fungerar utan att fönstret visats
 
         StartupManager.RefreshPathIfEnabled();
+
+        // Automatisk sökning efter uppdateringar en stund efter start (stör inte uppstarten).
+        var updateDelay = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+        updateDelay.Tick += async (_, _) =>
+        {
+            updateDelay.Stop();
+            await AutoCheckForUpdatesAsync();
+        };
+        updateDelay.Start();
 
         // Starta på Favoriter om det finns några, annars Alla verktyg.
         NavList.SelectedItem = _store.Data.Favorites.Count > 0
@@ -600,6 +615,7 @@ public partial class MainWindow : Window
         _loadingOptions = true;
         OptHotkey.IsChecked = _store.Data.HotkeyEnabled;
         OptCloseToTray.IsChecked = _store.Data.CloseToTray;
+        OptAutoUpdate.IsChecked = _store.Data.AutoUpdateCheck;
         try { OptStartup.IsChecked = StartupManager.IsEnabled; } catch { OptStartup.IsChecked = false; }
         _loadingOptions = false;
     }
@@ -610,6 +626,7 @@ public partial class MainWindow : Window
 
         _store.Data.HotkeyEnabled = OptHotkey.IsChecked == true;
         _store.Data.CloseToTray = OptCloseToTray.IsChecked == true;
+        _store.Data.AutoUpdateCheck = OptAutoUpdate.IsChecked == true;
         _store.Save();
         RegisterHotkey();
 
@@ -625,6 +642,103 @@ public partial class MainWindow : Window
             return;
         }
         SetStatus("Inställningarna sparades.");
+    }
+
+    // ─────────────────────────── Uppdateringar ───────────────────────────
+
+    private async Task AutoCheckForUpdatesAsync()
+    {
+        if (!_store.Data.AutoUpdateCheck) return;
+        if (_store.Data.LastUpdateCheck is DateTime last && DateTime.UtcNow - last < TimeSpan.FromHours(20)) return;
+        await CheckForUpdatesAsync(manual: false);
+    }
+
+    private async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_updating) return;
+        CheckUpdateButton.IsEnabled = false;
+        if (manual) UpdateStatus.Text = "Söker efter uppdateringar …";
+        try
+        {
+            var info = await UpdateService.GetLatestAsync();
+            _store.Data.LastUpdateCheck = DateTime.UtcNow;
+            _store.Save();
+
+            if (UpdateService.IsNewer(info.Version, AppInfo.Version))
+            {
+                ShowAvailableUpdate(info, notify: !manual);
+            }
+            else
+            {
+                _availableUpdate = null;
+                InstallUpdateButton.Visibility = Visibility.Collapsed;
+                UpdateNotesBox.Visibility = Visibility.Collapsed;
+                UpdateBanner.Visibility = Visibility.Collapsed;
+                UpdateStatus.Text = $"Du har den senaste versionen (kontrollerat {DateTime.Now:yyyy-MM-dd HH:mm}).";
+            }
+        }
+        catch (Exception ex)
+        {
+            // Automatisk sökning utan nät ska inte störa – bara den manuella visar felet.
+            if (manual) UpdateStatus.Text = "Kunde inte söka efter uppdateringar: " + ex.Message;
+        }
+        finally
+        {
+            CheckUpdateButton.IsEnabled = !_updating;
+        }
+    }
+
+    private void ShowAvailableUpdate(UpdateInfo info, bool notify)
+    {
+        _availableUpdate = info;
+        UpdateStatus.Text = string.IsNullOrWhiteSpace(info.Date)
+            ? $"Version {info.Version} finns att hämta."
+            : $"Version {info.Version} finns att hämta (publicerad {info.Date}).";
+        UpdateNotesTitle.Text = $"Nytt i version {info.Version}";
+        UpdateNotes.Text = string.IsNullOrWhiteSpace(info.Notes) ? "Se rolfit.se/program/winkey/." : info.Notes;
+        UpdateNotesBox.Visibility = Visibility.Visible;
+        InstallUpdateButton.Visibility = Visibility.Visible;
+        UpdateBannerText.Text = $"Ny version {info.Version} – visa";
+        UpdateBanner.Visibility = Visibility.Visible;
+
+        if (notify && !IsVisible)
+            _tray.ShowBalloon($"WinKey {info.Version} finns", "Öppna WinKey → Inställningar & om för att uppdatera.");
+    }
+
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e) => await CheckForUpdatesAsync(manual: true);
+
+    private void UpdateBanner_Click(object sender, RoutedEventArgs e) => SelectNav(NavEntry.AboutKey);
+
+    private void OpenUpdatePage_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo(UpdateService.PageUrl) { UseShellExecute = true }); }
+        catch (Exception ex) { SetStatus("Kunde inte öppna webbläsaren: " + ex.Message); }
+    }
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_availableUpdate is not { } info || _updating) return;
+
+        _updating = true;
+        InstallUpdateButton.IsEnabled = false;
+        CheckUpdateButton.IsEnabled = false;
+        try
+        {
+            var progress = new Progress<int>(p => UpdateStatus.Text = $"Laddar ner version {info.Version} … {p} %");
+            UpdateStatus.Text = $"Laddar ner version {info.Version} …";
+            string installer = await UpdateService.DownloadAsync(info, progress);
+
+            UpdateStatus.Text = "Startar installationen – WinKey stängs och installationen tar över.";
+            Process.Start(new ProcessStartInfo(installer) { UseShellExecute = true });
+            ExitApp();
+        }
+        catch (Exception ex)
+        {
+            UpdateStatus.Text = "Uppdateringen misslyckades: " + ex.Message;
+            _updating = false;
+            InstallUpdateButton.IsEnabled = true;
+            CheckUpdateButton.IsEnabled = true;
+        }
     }
 
     // ─────────────────────────── Snabbtangent och systemfält ───────────────────────────

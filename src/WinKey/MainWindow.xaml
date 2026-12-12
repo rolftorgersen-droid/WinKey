@@ -189,6 +189,14 @@
                     </StackPanel>
                 </StackPanel>
 
+                <Button x:Name="UpdateBanner" DockPanel.Dock="Bottom" Style="{StaticResource AccentBtn}" Margin="16,8,16,0"
+                        Padding="10,8" HorizontalContentAlignment="Left" Visibility="Collapsed" Click="UpdateBanner_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="UpdateBannerText" Text="Ny version finns" Margin="8,0,0,0" FontSize="12.5"/>
+                    </StackPanel>
+                </Button>
+
                 <Border DockPanel.Dock="Bottom" Margin="16,8,16,16" Padding="10,8" CornerRadius="6" Background="#FF15181E">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock x:Name="AdminIcon" Text="&#xE77B;" FontFamily="{StaticResource IconFont}" FontSize="13"
@@ -360,6 +368,44 @@
                                        TextWrapping="Wrap" Visibility="Collapsed"
                                        Text="Snabbtangenten kunde inte registreras – ett annat program använder redan Win+Shift+K."/>
                         </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Uppdateringar" FontSize="16" FontWeight="SemiBold" Margin="0,26,0,10"/>
+                    <Border Background="{StaticResource Card}" CornerRadius="8" Padding="16,14">
+                        <StackPanel>
+                            <TextBlock x:Name="UpdateCurrent" Text="Du har version 1.0.0." FontSize="13.5"/>
+                            <TextBlock x:Name="UpdateStatus" Text="" FontSize="13" Foreground="{StaticResource TextDim}"
+                                       TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                            <Border x:Name="UpdateNotesBox" Background="#FF15181E" CornerRadius="6" Padding="12,10"
+                                    Margin="0,10,0,0" Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="UpdateNotesTitle" Text="Nytt i version" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <TextBlock x:Name="UpdateNotes" TextWrapping="Wrap" FontSize="12.5" LineHeight="19"
+                                               Foreground="{StaticResource TextDim}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button x:Name="CheckUpdateButton" Style="{StaticResource Btn}" Content="Sök efter uppdateringar"
+                                        Click="CheckUpdate_Click"/>
+                                <Button x:Name="InstallUpdateButton" Style="{StaticResource AccentBtn}" Content="Ladda ner och installera"
+                                        Margin="10,0,0,0" Visibility="Collapsed" Click="InstallUpdate_Click"/>
+                                <Button Style="{StaticResource Btn}" Content="Öppna rolfit.se" Margin="10,0,0,0"
+                                        Click="OpenUpdatePage_Click"/>
+                            </StackPanel>
+
+                            <CheckBox x:Name="OptAutoUpdate" Click="Options_Changed" Margin="0,14,0,0"
+                                      Content="Sök efter uppdateringar automatiskt (en gång per dag)"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Versionshistorik" FontSize="16" FontWeight="SemiBold" Margin="0,26,0,10"/>
+                    <Border Background="{StaticResource Card}" CornerRadius="8" Padding="16,12">
+                        <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
+                            <TextBlock x:Name="ChangelogText" TextWrapping="Wrap" FontSize="12.5" LineHeight="19"
+                                       Foreground="{StaticResource TextDim}"/>
+                        </ScrollViewer>
                     </Border>
 
                     <TextBlock Text="Så använder du WinKey" FontSize="16" FontWeight="SemiBold" Margin="0,26,0,8"/>
