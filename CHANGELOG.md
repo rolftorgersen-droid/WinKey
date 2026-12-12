@@ -3,6 +3,11 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
+## 1.2.1 – Förklaringar på batterisidan (2026-12-12)
+
+### Förbättrat
+- **Förklaringar på Batteri & ström**: håll muspekaren över rutorna Laddare ansluten, Batterinivå, Laddning, Urladdning och Spänning för en jordnära förklaring av vad som händer – med badkaret som liknelse, normala värden och räkneexempel (hur länge batteriet räcker vid en viss urladdning, watt = volt × ampere).
+
 ## 1.2.0 – Batteri & ström (2026-12-12)
 
 ### Nytt

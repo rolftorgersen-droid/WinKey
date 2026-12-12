@@ -14,6 +14,8 @@
             <Setter Property="Margin" Value="0,4,0,0"/>
         </Style>
         <Style x:Key="Tile" TargetType="Border">
+            <Setter Property="ToolTipService.InitialShowDelay" Value="250"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="60000"/>
             <Setter Property="Background" Value="{StaticResource Card}"/>
             <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -51,16 +53,42 @@
                     </Grid.ColumnDefinitions>
 
                     <Border Style="{StaticResource Tile}">
+                    <Border.ToolTip>
+                        <ToolTip MaxWidth="380" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Laddare ansluten" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,6"/>
+                                <TextBlock Text="Visar om datorn får ström från laddaren." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Ja betyder att laddaren driver datorn – och blir det något över går det in i batteriet. Nej betyder att datorn lever helt på batteriet." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Laddar inte just nu är normalt när batteriet är fullt, eller när datorn skonar batteriet genom att stanna på t.ex. 80 %." TextWrapping="Wrap" Foreground="{StaticResource TextDim}"/>
+                            </StackPanel>
+                        </ToolTip>
+                    </Border.ToolTip>
                         <StackPanel>
-                            <TextBlock Text="Laddare ansluten" Style="{StaticResource TileLabel}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Laddare ansluten" Style="{StaticResource TileLabel}"/>
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="#FF5B6474" Margin="6,1,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock x:Name="OnlineValue" Text="–" Style="{StaticResource TileValue}"/>
                             <TextBlock x:Name="StateText" Text="" FontSize="12" Foreground="{StaticResource TextDim}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
 
                     <Border Grid.Column="1" Style="{StaticResource Tile}">
+                    <Border.ToolTip>
+                        <ToolTip MaxWidth="380" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Batterinivå" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,6"/>
+                                <TextBlock Text="Hur fullt batteriet är – som bränslemätaren i en bil." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Värdet kommer från batteriets egen elektronik och kan hoppa några procent ibland. Det är inte konstigt." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Batterier mår bäst mellan ungefär 20 och 80 %. Därför har många datorer ett läge som slutar ladda vid 80 % – batteriet håller då fler år." TextWrapping="Wrap" Foreground="{StaticResource TextDim}"/>
+                            </StackPanel>
+                        </ToolTip>
+                    </Border.ToolTip>
                         <StackPanel>
-                            <TextBlock Text="Batterinivå" Style="{StaticResource TileLabel}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Batterinivå" Style="{StaticResource TileLabel}"/>
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="#FF5B6474" Margin="6,1,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock x:Name="PercentValue" Text="–" Style="{StaticResource TileValue}"/>
                             <Border Height="6" CornerRadius="3" Background="#FF2E3440" Margin="0,8,0,0">
                                 <Grid>
@@ -75,22 +103,61 @@
                     </Border>
 
                     <Border Grid.Column="2" Style="{StaticResource Tile}">
+                    <Border.ToolTip>
+                        <ToolTip MaxWidth="380" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Laddning – det som går IN" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,6"/>
+                                <TextBlock Text="Hur mycket energi som strömmar in i batteriet just nu, mätt i watt (W)." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Tänk dig ett badkar: laddaren är kranen. En del av vattnet går direkt till datorn – skärm, processor och fläktar. Bara det som blir över hamnar i badkaret. Därför är laddningen alltid lägre än det som står på laddaren (t.ex. 65 W)." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Ju fullare batteriet är, desto försiktigare fyller det på. Över ungefär 80 % sjunker laddningen tydligt – det skonar batteriet." TextWrapping="Wrap" Foreground="{StaticResource TextDim}"/>
+                            </StackPanel>
+                        </ToolTip>
+                    </Border.ToolTip>
                         <StackPanel>
-                            <TextBlock Text="Laddning (in i batteriet)" Style="{StaticResource TileLabel}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Laddning (in i batteriet)" Style="{StaticResource TileLabel}"/>
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="#FF5B6474" Margin="6,1,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock x:Name="ChargeValue" Text="–" Style="{StaticResource TileValue}" Foreground="#FF4CAF50"/>
                         </StackPanel>
                     </Border>
 
                     <Border Grid.Column="3" Style="{StaticResource Tile}">
+                    <Border.ToolTip>
+                        <ToolTip MaxWidth="380" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Urladdning – det som går UT" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,6"/>
+                                <TextBlock Text="Hur mycket energi datorn tar ur batteriet just nu, mätt i watt (W)." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Badkaret töms genom avloppet. 5–10 W är lugnt (text, webb, e-post). 20–40 W eller mer är tungt arbete: spel, video, många program eller en het processor." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Räkneexempel: ett batteri på 50 Wh räcker ungefär 5 timmar vid 10 W (50 ÷ 10). Lägre ljusstyrka på skärmen är oftast det enklaste sättet att sänka urladdningen." TextWrapping="Wrap" Foreground="{StaticResource TextDim}"/>
+                            </StackPanel>
+                        </ToolTip>
+                    </Border.ToolTip>
                         <StackPanel>
-                            <TextBlock Text="Urladdning (ur batteriet)" Style="{StaticResource TileLabel}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Urladdning (ur batteriet)" Style="{StaticResource TileLabel}"/>
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="#FF5B6474" Margin="6,1,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock x:Name="DischargeValue" Text="–" Style="{StaticResource TileValue}" Foreground="#FFFF9800"/>
                         </StackPanel>
                     </Border>
 
                     <Border Grid.Column="4" Style="{StaticResource Tile}" Margin="0">
+                    <Border.ToolTip>
+                        <ToolTip MaxWidth="380" Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Spänning – trycket" FontWeight="SemiBold" FontSize="13.5" Margin="0,0,0,6"/>
+                                <TextBlock Text="Det ”tryck” batteriet skickar ut elen med, mätt i volt (V). Som vattentrycket i en ledning." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Bärbara datorer har oftast 11–17 V, beroende på hur många battericeller som sitter i serie (varje cell ger ungefär 3,7 V). Spänningen stiger lite när batteriet är fullt och sjunker när det börjar ta slut." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                <TextBlock Text="Watt = volt × ampere, alltså tryck × mängd. Det är watten i rutorna bredvid som visar hur mycket energi som faktiskt flödar." TextWrapping="Wrap" Foreground="{StaticResource TextDim}"/>
+                            </StackPanel>
+                        </ToolTip>
+                    </Border.ToolTip>
                         <StackPanel>
-                            <TextBlock Text="Spänning" Style="{StaticResource TileLabel}"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Spänning" Style="{StaticResource TileLabel}"/>
+                                <TextBlock Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="#FF5B6474" Margin="6,1,0,0" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock x:Name="VoltageValue" Text="–" Style="{StaticResource TileValue}"/>
                         </StackPanel>
                     </Border>
