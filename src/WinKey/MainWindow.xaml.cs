@@ -841,12 +841,6 @@ public partial class MainWindow : Window
 
     private void UseDarkTitleBar()
     {
-        try
-        {
-            var hwnd = new WindowInteropHelper(this).Handle;
-            int on = 1;
-            DwmSetWindowAttribute(hwnd, 20, ref on, sizeof(int)); // DWMWA_USE_IMMERSIVE_DARK_MODE
-        }
-        catch { /* äldre Windows – ignorera */ }
+        global::WinKey.Services.ThemedTitleBar.Anvand(this);
     }
 }

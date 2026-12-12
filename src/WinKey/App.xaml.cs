@@ -18,6 +18,9 @@ public partial class App : Application
         DispatcherUnhandledException += OnUnhandled;
         base.OnStartup(e);
 
+        // Titelraden i temats färger (alla fönster).
+        global::WinKey.Services.ThemedTitleBar.AnvandForAllaFonster("Sidebar", "Text", "Accent", morkt: true);
+
         // Bara en WinKey åt gången – startas den igen tas det befintliga fönstret fram.
         _mutex = new Mutex(true, MutexName, out bool firstInstance);
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
