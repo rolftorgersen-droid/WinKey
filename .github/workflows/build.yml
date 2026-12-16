@@ -217,12 +217,14 @@ jobs:
             } else { Write-Host "Kortet på https://rolfit.se/program/ är redan aktuellt." }
           }
 
+      # Sparas bara när versionen inte publiceras (annars finns filen redan där), så att lagringen på 500 MB räcker.
       - uses: actions/upload-artifact@v4
+        if: steps.guard.outputs.publish != 'true'
         continue-on-error: true
         with:
           name: WinKey-Windows
           path: |
             release/WinKey-Setup-*.exe
             release/web/
-          retention-days: 7
+          retention-days: 1
           compression-level: 0
