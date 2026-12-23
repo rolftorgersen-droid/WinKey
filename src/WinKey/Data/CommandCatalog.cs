@@ -9,8 +9,8 @@ public static class CommandCatalog
     private static WinCommand L(string id, string name, string cmd, string args, string desc, string cat, bool admin = false)
         => new() { Id = id, Name = name, Command = cmd, Arguments = args, Description = desc, Category = cat, RequiresAdmin = admin, Kind = CommandKind.Launch };
 
-    private static WinCommand C(string id, string name, string cmd, string desc, string cat, bool admin = false)
-        => new() { Id = id, Name = name, Command = cmd, Description = desc, Category = cat, RequiresAdmin = admin, Kind = CommandKind.Console };
+    private static WinCommand C(string id, string name, string cmd, string desc, string cat, bool admin = false, string? confirm = null)
+        => new() { Id = id, Name = name, Command = cmd, Description = desc, Category = cat, RequiresAdmin = admin, Kind = CommandKind.Console, ConfirmText = confirm };
 
     private static WinCommand F(string id, string name, string path, string desc)
         => new() { Id = id, Name = name, Command = path, Description = desc, Category = Folders, Kind = CommandKind.Folder };
@@ -134,6 +134,10 @@ public static class CommandCatalog
         C("netshare", "Delade mappar (lista)", "net share", "Visar alla utdelningar på datorn.", Network),
         C("netuse", "Anslutna nätverksenheter", "net use", "Visar mappade nätverksenheter, t.ex. mot en NAS.", Network),
         C("wlanreport", "Wi-Fi-rapport", "netsh wlan show wlanreport", "Skapar en HTML-rapport över Wi-Fi-historik och avbrott (sökvägen visas i fönstret).", Network, true),
+        C("winsockreset", "Återställ Winsock", "netsh winsock reset", "Nollställer Windows nätverkskatalog – hjälper när nätet krånglar trots att anslutningen ser bra ut. Starta om datorn efteråt.", Network, true),
+        C("tcpipreset", "Återställ TCP/IP", "netsh int ip reset", "Nollställer TCP/IP till standard. Fasta IP-adresser försvinner. Starta om datorn efteråt.", Network, true,
+            "TCP/IP nollställs till standard. Fasta IP-adresser och egna DNS-servrar kan försvinna och måste ställas in igen.\n\nDatorn behöver startas om efteråt. Vill du fortsätta?"),
+        L("quickassist", "Snabbhjälp", "ms-quick-assist:", "", "Hjälp någon via skärmdelning, eller få hjälp själv, med en kod.", Network),
 
         // ── Underhåll & reparation ──────────────────────────────────────
         C("sfc", "Kontrollera systemfiler", "sfc /scannow", "Söker efter och reparerar skadade Windows-filer.", Repair, true),
@@ -154,6 +158,17 @@ public static class CommandCatalog
         C("lastshutdown", "Senaste omstart (händelselogg)", "wevtutil qe System /q:\"*[System[(EventID=1074)]]\" /c:5 /rd:true /f:text", "De fem senaste avstängningarna/omstarterna och vad som orsakade dem.", Repair),
         L("recovery", "Återställning / avancerad start", "ms-settings:recovery", "", "Starta om till avancerad start eller återställ datorn.", Repair),
         L("troubleshoot", "Felsökare", "ms-settings:troubleshoot", "", "Windows inbyggda felsökare.", Repair),
+        C("restartuefi", "Starta om till BIOS/UEFI", "shutdown /r /fw /t 0", "Startar om direkt till BIOS/UEFI, utan att du behöver hinna trycka på rätt tangent. Kräver UEFI.", Repair, true,
+            "Datorn startas om direkt till BIOS/UEFI. Spara allt du arbetar med först.\n\nVill du starta om nu?"),
+        C("restartadvanced", "Starta om till avancerad start", "shutdown /r /o /t 0", "Startar om till menyn med felsäkert läge, startreparation och återställning.", Repair, true,
+            "Datorn startas om direkt till avancerad start. Spara allt du arbetar med först.\n\nVill du starta om nu?"),
+        C("lastwake", "Vad väckte datorn?", "powercfg /lastwake", "Visar vad som senast väckte datorn ur viloläge.", Repair),
+        C("powerrequests", "Vad hindrar viloläge?", "powercfg /requests", "Program och drivrutiner som just nu håller datorn eller skärmen vaken.", Repair, true),
+        C("sleepstates", "Tillgängliga vilolägen", "powercfg /a", "Vilka vilolägen datorn stöder, och varför andra inte är tillgängliga.", Repair),
+        C("componentcleanup", "Rensa gamla uppdateringsfiler", "DISM /Online /Cleanup-Image /StartComponentCleanup", "Tar bort ersatta versioner av Windows-komponenter och frigör plats. Kan ta flera minuter.", Repair, true),
+        L("mrt", "Borttagning av skadlig programvara", "mrt.exe", "", "Microsofts verktyg som söker efter och tar bort vanlig skadlig kod.", Repair, true),
+        C("timesync", "Synka klockan", "net start w32time & w32tm /resync", "Startar tidstjänsten om den är avstängd och hämtar rätt tid. Ett meddelande om att tjänsten redan är startad är normalt.", Repair, true),
+        C("problemdevices", "Enheter med problem", "pnputil /enum-devices /problem", "Listar hårdvara med fel, t.ex. saknad drivrutin.", Repair),
 
         // ── PowerShell & winget ─────────────────────────────────────────
         C("wingetupgrade", "Program som kan uppdateras", "winget upgrade", "Listar installerade program som har nyare versioner (winget).", PowerShell),
@@ -174,6 +189,9 @@ public static class CommandCatalog
         P("bootevents", "Senaste starttid", "(Get-CimInstance Win32_OperatingSystem).LastBootUpTime", "När datorn startades senast.", false),
         P("pshistory", "PowerShell-historik", "Get-Content (Get-PSReadLineOption).HistorySavePath -Tail 50", "De 50 senaste kommandona du skrivit i PowerShell.", false),
         P("wsllist", "WSL-distributioner", "wsl --list --verbose", "Installerade Linux-distributioner i WSL och deras status.", false),
+        P("listeningports", "Lyssnande portar med program", "Get-NetTCPConnection -State Listen | Sort-Object LocalPort | Format-Table LocalAddress,LocalPort,@{n='Program';e={(Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue).ProcessName}},OwningProcess -AutoSize", "Öppna TCP-portar på datorn och vilket program som lyssnar på dem.", false),
+        P("exportdrivers", "Säkerhetskopiera alla drivrutiner", "$m = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Drivrutiner'; New-Item -ItemType Directory -Force $m | Out-Null; pnputil /export-driver * $m; explorer.exe $m", "Sparar alla tillagda drivrutiner i mappen Drivrutiner på skrivbordet – bra inför en ominstallation.", true),
+        P("wingetexport", "Exportera programlista", "$f = Join-Path ([Environment]::GetFolderPath('Desktop')) 'programlista.json'; winget export -o $f", "Sparar en lista på skrivbordet över program som winget kan installera igen, med: winget import -i programlista.json", false),
 
         // ── Inställningar (ms-settings) ─────────────────────────────────
         L("winupdate", "Windows Update", "ms-settings:windowsupdate", "", "Sök efter och installera uppdateringar.", Settings),

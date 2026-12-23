@@ -3,6 +3,18 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
+## 1.4.0 – Fler kommandon (2026-12-23)
+
+### Nytt
+- **15 nya kommandon**, totalt 187:
+  - **Nätverk & fjärr** – Återställ Winsock, Återställ TCP/IP och Snabbhjälp.
+  - **Underhåll & reparation** – Starta om till BIOS/UEFI, Starta om till avancerad start, Vad väckte datorn?, Vad hindrar viloläge?, Tillgängliga vilolägen, Rensa gamla uppdateringsfiler, Borttagning av skadlig programvara, Synka klockan och Enheter med problem.
+  - **PowerShell & winget** – Lyssnande portar med program, Säkerhetskopiera alla drivrutiner och Exportera programlista.
+- **Bekräftelse** innan kommandon som startar om datorn eller nollställer TCP/IP.
+
+### Rättat
+- Programmet visade version 1.3.0 även efter uppdatering, och kunde därför erbjuda en uppdatering som redan var installerad.
+
 ## 1.3.2 – Nytt färgtema (2026-12-12)
 
 ### Förbättrat

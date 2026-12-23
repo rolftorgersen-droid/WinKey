@@ -30,6 +30,10 @@ public sealed class WinCommand : INotifyPropertyChanged
     public bool RequiresAdmin { get; set; }
     public bool IsCustom { get; set; }
 
+    /// <summary>Fråga som måste besvaras med Ja innan kommandot körs (t.ex. omstart). Null = ingen fråga.</summary>
+    [JsonIgnore]
+    public string? ConfirmText { get; init; }
+
     /// <summary>Det användaren skulle skriva i Kör-rutan (Win+R) eller i cmd.</summary>
     [JsonIgnore]
     public string DisplayCommand

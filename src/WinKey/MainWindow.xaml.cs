@@ -373,6 +373,17 @@ public partial class MainWindow : Window
 
     private void Run(WinCommand cmd, bool forceAdmin = false)
     {
+        if (cmd.ConfirmText is { } question)
+        {
+            ShowFromTray(); // frågan behöver ett synligt fönster när kommandot startas från systemfältet
+            if (MessageBox.Show(this, question, $"WinKey – {cmd.Name}",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            {
+                SetStatus($"{cmd.Name}: avbrutet.");
+                return;
+            }
+        }
+
         try
         {
             if (CommandRunner.Run(cmd, forceAdmin))

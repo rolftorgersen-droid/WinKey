@@ -5,7 +5,7 @@
 WinKey samlar Windows inbyggda verktyg och kommandon på ett ställe – konsoler som `devmgmt.msc` och `services.msc`, kontrollpanelsobjekt som `ncpa.cpl`, Fjärrskrivbord (`mstsc`), nätverkskommandon, reparationsverktyg och genvägar till specialmappar. Ett klick i stället för att komma ihåg kommandot.
 
 ## Funktioner
-- 172 verktyg i åtta kategorier, bland annat PowerShell och winget
+- 187 verktyg i åtta kategorier, bland annat PowerShell och winget
 - Snabbtangent Win+Shift+K och ikon i systemfältet med favoriter
 - Egen Kör-ruta med historik (Ctrl+R)
 - Kortvy och listvy
