@@ -3,6 +3,23 @@
 Alla viktiga ändringar i WinKey dokumenteras här.
 Versionsnumret sätts i `Directory.Build.props`.
 
+## 1.5.0 – Fler verktyg och öppen källkod (2026-12-25)
+
+### Nytt
+- **38 nya verktyg**, totalt 225. Bland annat:
+  - **Underhåll & reparation** – Töm utskriftskön, Starta om Utforskaren, Återställ Microsoft Store, Tillämpade grupprinciper, Lokala konton och Domän- och Entra-anslutning.
+  - **Nätverk & fjärr** – Wi-Fi-nät i närheten, Visa DNS-cachen, Proxy för Windows och Dela en mapp.
+  - **PowerShell & winget** – Skapa återställningspunkt, Fel den senaste veckan, Är Säker start på? och TPM-status.
+  - **Windows-inställningar** – Uppdateringshistorik, Inloggningsalternativ, Fjärrskrivbord, Mobil hotspot, Urklippshistorik och fler.
+- **Öppen källkod**: WinKey har MIT-licens och är fritt att använda, ändra och sprida.
+
+### Förbättrat
+- **Bekräftelse** även innan Återställ Winsock och Uppdatera alla program.
+- **Batterirapport** och **Energirapport** öppnas direkt när de är klara.
+
+### Rättat
+- Batterirapport och Energirapport kunde misslyckas eller hamna i fel mapp när skrivbordet ligger i OneDrive.
+
 ## 1.4.0 – Fler kommandon (2026-12-23)
 
 ### Nytt

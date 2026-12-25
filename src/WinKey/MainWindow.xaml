@@ -428,7 +428,7 @@
                     <Button Style="{StaticResource Btn}" Content="Avsluta WinKey helt" HorizontalAlignment="Left"
                             Margin="0,26,0,0" Click="ExitApp_Click"/>
 
-                    <TextBlock Text="© 2026 RolfIT · rolfit.se" FontSize="12" Foreground="{StaticResource TextDim}" Margin="0,30,0,0"/>
+                    <TextBlock Text="© 2026 Rolf Torgersen, RolfIT · rolfit.se · Öppen källkod (MIT-licens)" FontSize="12" Foreground="{StaticResource TextDim}" Margin="0,30,0,0"/>
                 </StackPanel>
             </ScrollViewer>
 

@@ -2,7 +2,7 @@
   <!-- WinKey – versionsnummer styrs härifrån -->
   <PropertyGroup>
     <!-- Ändra bara Version – filversion och versionen som visas i programmet följer med automatiskt. -->
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <Product>WinKey</Product>
     <Company>RolfIT</Company>
     <Authors>Rolf Torgersen</Authors>

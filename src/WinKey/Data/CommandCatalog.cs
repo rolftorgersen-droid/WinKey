@@ -15,8 +15,8 @@ public static class CommandCatalog
     private static WinCommand F(string id, string name, string path, string desc)
         => new() { Id = id, Name = name, Command = path, Description = desc, Category = Folders, Kind = CommandKind.Folder };
 
-    private static WinCommand P(string id, string name, string ps, string desc, bool admin = false)
-        => new() { Id = id, Name = name, Command = ps, Description = desc, Category = PowerShell, RequiresAdmin = admin, Kind = CommandKind.PowerShell };
+    private static WinCommand P(string id, string name, string ps, string desc, bool admin = false, string category = PowerShell)
+        => new() { Id = id, Name = name, Command = ps, Description = desc, Category = category, RequiresAdmin = admin, Kind = CommandKind.PowerShell };
 
     private static WinCommand Cpl(string id, string name, string cpl, string desc, bool admin = false)
         => L(id, name, "control.exe", cpl, desc, ControlPanel, admin);
@@ -85,6 +85,11 @@ public static class CommandCatalog
         L("diskpart", "DiskPart", "diskpart.exe", "", "Avancerad diskhantering i textläge. Var mycket försiktig – kan radera diskar.", SystemTools, true),
         L("eudcedit", "Teckenredigeraren", "eudcedit.exe", "", "Rita egna tecken.", SystemTools),
 
+        L("displayswitch", "Projicera", "DisplaySwitch.exe", "", "Välj hur en extra skärm eller projektor ska användas. Genväg: Win+P.", SystemTools),
+        L("snip", "Skärmklipp", "ms-screenclip:", "", "Klipp ut en del av skärmen till urklipp. Genväg: Win+Shift+S.", SystemTools),
+        L("devicepairing", "Lägg till en enhet", "DevicePairingWizard.exe", "", "Guiden som hittar och ansluter trådlösa enheter och nätverksenheter.", SystemTools),
+        L("lockpc", "Lås datorn", "rundll32.exe", "user32.dll,LockWorkStation", "Låser datorn direkt. Genväg: Win+L.", SystemTools),
+
         // ── Kontrollpanelen ─────────────────────────────────────────────
         L("control", "Kontrollpanelen", "control.exe", "", "Klassiska kontrollpanelen.", ControlPanel),
         L("godmode", "God Mode", "explorer.exe", "shell:::{ED7BA470-8E54-465E-825C-99712043E01C}", "Alla inställningar i kontrollpanelen i en enda lista.", ControlPanel),
@@ -108,6 +113,9 @@ public static class CommandCatalog
         L("userpasswords", "Användarkonton", "control.exe", "userpasswords", "Kontrollpanelens kontohantering.", ControlPanel),
         L("sysremote", "Fjärrinställningar", "SystemPropertiesRemote.exe", "", "Tillåt fjärrskrivbord och fjärrhjälp till den här datorn.", ControlPanel, true),
         L("bitlocker", "BitLocker-diskkryptering", "control.exe", "/name Microsoft.BitLockerDriveEncryption", "Slå på/av BitLocker och spara återställningsnyckel. Kräver Pro.", ControlPanel),
+        L("sysperf", "Prestandaalternativ", "SystemPropertiesPerformance.exe", "", "Visuella effekter och virtuellt minne (växlingsfil).", ControlPanel, true),
+        L("sysname", "Datornamn och domän", "SystemPropertiesComputerName.exe", "", "Byt datornamn eller anslut till en domän eller arbetsgrupp.", ControlPanel, true),
+        L("uac", "Kontroll av användarkonto (UAC)", "UserAccountControlSettings.exe", "", "Hur ofta Windows ska fråga när program vill göra ändringar.", ControlPanel, true),
         L("sdclt", "Säkerhetskopiering (Windows 7)", "sdclt.exe", "", "Systemavbildning och den äldre säkerhetskopieringen.", ControlPanel),
         L("recoverydrive", "Skapa återställningsenhet", "RecoveryDrive.exe", "", "Gör ett USB-minne som kan starta och reparera Windows.", ControlPanel, true),
         L("hdwwiz", "Lägg till äldre maskinvara", "hdwwiz.exe", "", "Installera drivrutin manuellt för äldre hårdvara.", ControlPanel, true),
@@ -134,9 +142,14 @@ public static class CommandCatalog
         C("netshare", "Delade mappar (lista)", "net share", "Visar alla utdelningar på datorn.", Network),
         C("netuse", "Anslutna nätverksenheter", "net use", "Visar mappade nätverksenheter, t.ex. mot en NAS.", Network),
         C("wlanreport", "Wi-Fi-rapport", "netsh wlan show wlanreport", "Skapar en HTML-rapport över Wi-Fi-historik och avbrott (sökvägen visas i fönstret).", Network, true),
-        C("winsockreset", "Återställ Winsock", "netsh winsock reset", "Nollställer Windows nätverkskatalog – hjälper när nätet krånglar trots att anslutningen ser bra ut. Starta om datorn efteråt.", Network, true),
+        C("winsockreset", "Återställ Winsock", "netsh winsock reset", "Nollställer Windows nätverkskatalog – hjälper när nätet krånglar trots att anslutningen ser bra ut. Starta om datorn efteråt.", Network, true,
+            "Windows nätverkskatalog nollställs. Vissa VPN- och säkerhetsprogram kan behöva installeras om.\n\nDatorn behöver startas om efteråt. Vill du fortsätta?"),
         C("tcpipreset", "Återställ TCP/IP", "netsh int ip reset", "Nollställer TCP/IP till standard. Fasta IP-adresser försvinner. Starta om datorn efteråt.", Network, true,
             "TCP/IP nollställs till standard. Fasta IP-adresser och egna DNS-servrar kan försvinna och måste ställas in igen.\n\nDatorn behöver startas om efteråt. Vill du fortsätta?"),
+        C("wlanscan", "Wi-Fi-nät i närheten", "netsh wlan show networks mode=bssid", "Alla nät som datorn ser, med signalstyrka, kanal och kryptering. Kräver att platstjänster är på i Windows 11.", Network),
+        C("displaydns", "Visa DNS-cachen", "ipconfig /displaydns", "Namn som datorn redan har slagit upp, och vilka adresser de fick.", Network),
+        C("winhttpproxy", "Proxy för Windows", "netsh winhttp show proxy", "Proxyn som Windows Update och tjänster använder. Kan skilja sig från webbläsarens.", Network),
+        L("shareguide", "Dela en mapp (guide)", "shrpubw.exe", "", "Skapa en delad mapp steg för steg, med rätt behörigheter.", Network, true),
         L("quickassist", "Snabbhjälp", "ms-quick-assist:", "", "Hjälp någon via skärmdelning, eller få hjälp själv, med en kod.", Network),
 
         // ── Underhåll & reparation ──────────────────────────────────────
@@ -145,8 +158,9 @@ public static class CommandCatalog
         C("dismrestore", "DISM – reparera avbildning", "DISM /Online /Cleanup-Image /RestoreHealth", "Reparerar Windows-avbildningen. Kör sedan sfc /scannow.", Repair, true),
         C("chkdsk", "Kontrollera disk C:", "chkdsk C: /scan", "Söker efter fel i filsystemet utan att starta om.", Repair, true),
         C("gpupdate", "Uppdatera grupprinciper", "gpupdate /force", "Tillämpar grupprinciper direkt.", Repair),
-        C("batteryreport", "Batterirapport", "powercfg /batteryreport /output \"%USERPROFILE%\\Desktop\\batterirapport.html\"", "Sparar en batterirapport på skrivbordet (bärbara datorer).", Repair),
-        C("energyreport", "Energirapport", "powercfg /energy /output \"%USERPROFILE%\\Desktop\\energirapport.html\"", "Analyserar energiproblem i 60 sekunder och sparar rapport på skrivbordet.", Repair, true),
+        // Skrivbordet frågas från Windows, eftersom det kan ligga i OneDrive och inte i %USERPROFILE%\Desktop.
+        P("batteryreport", "Batterirapport", "$f = Join-Path ([Environment]::GetFolderPath('Desktop')) 'batterirapport.html'; powercfg /batteryreport /output $f; explorer.exe $f", "Sparar en batterirapport på skrivbordet och öppnar den (bärbara datorer).", false, Repair),
+        P("energyreport", "Energirapport", "$f = Join-Path ([Environment]::GetFolderPath('Desktop')) 'energirapport.html'; powercfg /energy /output $f; explorer.exe $f", "Analyserar energiproblem i 60 sekunder, sparar rapporten på skrivbordet och öppnar den.", true, Repair),
         C("systeminfo", "Systeminfo (text)", "systeminfo", "Installationsdatum, uppdateringar, uptime och hårdvara i textform.", Repair),
         C("driverquery", "Lista drivrutiner", "driverquery /v", "Alla installerade drivrutiner.", Repair),
         L("cleanmgr", "Diskrensning", "cleanmgr.exe", "", "Rensa temporära filer, papperskorg och gamla uppdateringar.", Repair),
@@ -170,9 +184,25 @@ public static class CommandCatalog
         C("timesync", "Synka klockan", "net start w32time & w32tm /resync", "Startar tidstjänsten om den är avstängd och hämtar rätt tid. Ett meddelande om att tjänsten redan är startad är normalt.", Repair, true),
         C("problemdevices", "Enheter med problem", "pnputil /enum-devices /problem", "Listar hårdvara med fel, t.ex. saknad drivrutin.", Repair),
 
+        C("restartexplorer", "Starta om Utforskaren", "taskkill /f /im explorer.exe & start explorer.exe", "Hjälper när aktivitetsfältet, Start eller skrivbordet har hängt sig.", Repair, false,
+            "Aktivitetsfältet försvinner en kort stund och öppna mappfönster stängs. Dina program påverkas inte.\n\nVill du fortsätta?"),
+        C("clearprintqueue", "Töm utskriftskön", "net stop spooler /y & del /q /f \"%SystemRoot%\\System32\\spool\\PRINTERS\\*.*\" & net start spooler", "Tar bort utskrifter som fastnat och startar om utskriftstjänsten.", Repair, true,
+            "Alla väntande utskrifter på datorn tas bort, även andra användares.\n\nVill du fortsätta?"),
+        L("wsreset", "Återställ Microsoft Store", "wsreset.exe", "", "Tömmer butikens cache – bra när appar inte går att hämta eller uppdatera. Butiken öppnas när det är klart.", Repair),
+        C("reagentc", "Återställningsmiljöns status", "reagentc /info", "Visar om Windows återställningsmiljö (WinRE) är aktiverad och var den ligger.", Repair, true),
+        C("shadowcopies", "Återställningspunkter och skuggkopior", "vssadmin list shadows", "Vilka skuggkopior som finns och när de skapades.", Repair, true),
+        C("dirtybit", "Är disk C: markerad med fel?", "fsutil dirty query C:", "Visar om Windows tänker kontrollera disken vid nästa omstart.", Repair, true),
+        C("gpresult", "Tillämpade grupprinciper", "gpresult /r", "Vilka grupprinciper som gäller för dig och datorn, i textform.", Repair),
+        C("whoami", "Vem är jag?", "whoami /all", "Ditt konto, dina grupper och behörigheter.", Repair),
+        C("localadmins", "Lokala konton", "net user", "Alla lokala användarkonton på datorn.", Repair),
+        C("dsregcmd", "Domän- och Entra-anslutning", "dsregcmd /status", "Visar om datorn är ansluten till en domän eller Microsoft Entra ID (Azure AD).", Repair),
+        C("timestatus", "Tidssynkens status", "w32tm /query /status", "Vilken tidsserver datorn använder och när klockan senast synkades.", Repair, true),
+        C("wakearmed", "Enheter som kan väcka datorn", "powercfg /devicequery wake_armed", "Till exempel mus, tangentbord eller nätverkskort.", Repair),
+
         // ── PowerShell & winget ─────────────────────────────────────────
         C("wingetupgrade", "Program som kan uppdateras", "winget upgrade", "Listar installerade program som har nyare versioner (winget).", PowerShell),
-        C("wingetupgradeall", "Uppdatera alla program", "winget upgrade --all", "Uppdaterar alla program som winget hittar. Vissa kan fråga om administratör.", PowerShell),
+        C("wingetupgradeall", "Uppdatera alla program", "winget upgrade --all", "Uppdaterar alla program som winget hittar. Vissa kan fråga om administratör.", PowerShell, false,
+            "Alla program som winget hittar uppdateras. Program som är öppna kan stängas, så spara det du arbetar med först.\n\nVill du se listan innan kan du välja ”Program som kan uppdateras”. Vill du fortsätta?"),
         C("wingetlist", "Installerade program (winget)", "winget list", "Alla installerade program med version och källa.", PowerShell),
         P("computerinfo", "Datorinformation", "Get-ComputerInfo | Select-Object CsName,WindowsProductName,WindowsVersion,OsBuildNumber,CsManufacturer,CsModel,CsTotalPhysicalMemory,BiosSMBIOSBIOSVersion", "Datornamn, Windows-version, tillverkare, modell, minne och BIOS.", false),
         P("physicaldisk", "Diskarnas hälsa", "Get-PhysicalDisk | Format-Table FriendlyName,MediaType,BusType,HealthStatus,OperationalStatus,@{n='GB';e={[math]::Round($_.Size/1GB)}} -AutoSize", "Hälsostatus för hårddiskar och SSD:er.", false),
@@ -193,6 +223,11 @@ public static class CommandCatalog
         P("exportdrivers", "Säkerhetskopiera alla drivrutiner", "$m = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Drivrutiner'; New-Item -ItemType Directory -Force $m | Out-Null; pnputil /export-driver * $m; explorer.exe $m", "Sparar alla tillagda drivrutiner i mappen Drivrutiner på skrivbordet – bra inför en ominstallation.", true),
         P("wingetexport", "Exportera programlista", "$f = Join-Path ([Environment]::GetFolderPath('Desktop')) 'programlista.json'; winget export -o $f", "Sparar en lista på skrivbordet över program som winget kan installera igen, med: winget import -i programlista.json", false),
 
+        P("recenterrors", "Fel den senaste veckan", "Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 25 -ErrorAction SilentlyContinue | Format-Table TimeCreated,Id,ProviderName,Message -Wrap", "De 25 senaste felen i Windows systemlogg. Enstaka fel är normalt.", false),
+        P("restorepoint", "Skapa återställningspunkt", "Checkpoint-Computer -Description 'WinKey' -RestorePointType MODIFY_SETTINGS; Get-ComputerRestorePoint | Select-Object -Last 5 | Format-Table SequenceNumber,Description,CreationTime -AutoSize", "Skapar en punkt att backa till och visar de senaste. Systemskydd måste vara på, och Windows skapar högst en per dygn.", true),
+        P("secureboot", "Är Säker start på?", "Confirm-SecureBootUEFI", "True betyder att Säker start (Secure Boot) är på. Kräver UEFI.", true),
+        P("tpmstatus", "TPM-status", "Get-Tpm", "Visar om säkerhetskretsen TPM finns, är aktiverad och redo.", true),
+
         // ── Inställningar (ms-settings) ─────────────────────────────────
         L("winupdate", "Windows Update", "ms-settings:windowsupdate", "", "Sök efter och installera uppdateringar.", Settings),
         L("appsfeatures", "Installerade appar", "ms-settings:appsfeatures", "", "Avinstallera och hantera appar.", Settings),
@@ -211,6 +246,18 @@ public static class CommandCatalog
         L("activation", "Aktivering", "ms-settings:activation", "", "Windows-aktivering och byte av produktnyckel.", Settings),
         L("backup", "Windows Backup", "ms-settings:backup", "", "Säkerhetskopiering till OneDrive.", Settings),
         L("about", "Om datorn", "ms-settings:about", "", "Datornamn, Windows-utgåva och specifikationer.", Settings),
+
+        L("updatehistory", "Uppdateringshistorik", "ms-settings:windowsupdate-history", "", "Installerade uppdateringar, och avinstallera en som krånglar.", Settings),
+        L("powersleep", "Ström och viloläge", "ms-settings:powersleep", "", "När skärmen släcks och datorn går i viloläge.", Settings),
+        L("signin", "Inloggningsalternativ", "ms-settings:signinoptions", "", "PIN-kod, fingeravtryck, ansikte och lösenord.", Settings),
+        L("otherusers", "Andra användare", "ms-settings:otherusers", "", "Lägg till familj och andra konton på datorn.", Settings),
+        L("remotedesktop", "Fjärrskrivbord (inställning)", "ms-settings:remotedesktop", "", "Slå på eller av att andra kan ansluta till datorn. Kräver Pro.", Settings),
+        L("proxy", "Proxy", "ms-settings:network-proxy", "", "Proxyserver för webbläsare och appar.", Settings),
+        L("hotspot", "Mobil hotspot", "ms-settings:network-mobilehotspot", "", "Dela datorns internetanslutning via Wi-Fi.", Settings),
+        L("printersettings", "Skrivare och skannrar", "ms-settings:printers", "", "Lägg till, ta bort och felsök skrivare.", Settings),
+        L("clipboard", "Urklippshistorik", "ms-settings:clipboard", "", "Spara flera kopierade saker och hämta dem med Win+V.", Settings),
+        L("nightlight", "Nattbelysning", "ms-settings:nightlight", "", "Varmare skärmfärger på kvällen.", Settings),
+        L("optionalsettings", "Valfria funktioner", "ms-settings:optionalfeatures", "", "Lägg till t.ex. OpenSSH, RSAT och språkfunktioner.", Settings),
 
         // ── Mappar ──────────────────────────────────────────────────────
         F("startup", "Autostart (användare)", "shell:startup", "Genvägar här startar när du loggar in."),

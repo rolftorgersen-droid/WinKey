@@ -5,7 +5,7 @@
 WinKey samlar Windows inbyggda verktyg och kommandon på ett ställe – konsoler som `devmgmt.msc` och `services.msc`, kontrollpanelsobjekt som `ncpa.cpl`, Fjärrskrivbord (`mstsc`), nätverkskommandon, reparationsverktyg och genvägar till specialmappar. Ett klick i stället för att komma ihåg kommandot.
 
 ## Funktioner
-- 187 verktyg i åtta kategorier, bland annat PowerShell och winget
+- 225 verktyg i åtta kategorier, bland annat PowerShell och winget
 - Snabbtangent Win+Shift+K och ikon i systemfältet med favoriter
 - Egen Kör-ruta med historik (Ctrl+R)
 - Kortvy och listvy
@@ -14,6 +14,9 @@ WinKey samlar Windows inbyggda verktyg och kommandon på ett ställe – konsole
 - Verktyg som kräver administratör startas med UAC-fråga
 - Kopiera kommandot och lär dig det till Win+R
 - Egna kommandon, program, skript och mappar
+
+## Ladda ner
+[rolfit.se/program/winkey](https://rolfit.se/program/winkey/) – installationsprogram för Windows 10 och 11. Inga administratörsrättigheter behövs, och WinKey säger till när en ny version finns.
 
 ## Bygga
 - Visual Studio 2022/2026 med .NET 10 SDK
@@ -33,4 +36,7 @@ Då byggs installationsprogrammet (Inno Setup), en release skapas på GitHub och
 https://rolfit.se/program/winkey/ samt kortet på https://rolfit.se/program/ uppdateras via FTP
 (hemligheterna `ROLFIT_FTP_HOST`, `ROLFIT_FTP_USER`, `ROLFIT_FTP_PASSWORD`).
 
-© 2026 RolfIT – [rolfit.se](https://rolfit.se)
+## Licens
+WinKey är fritt att använda, ändra och sprida enligt [MIT-licensen](LICENSE).
+
+© 2026 Rolf Torgersen, RolfIT – [rolfit.se](https://rolfit.se)
