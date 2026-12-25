@@ -26,7 +26,7 @@ WinKey samlar Windows inbyggda verktyg och kommandon på ett ställe – konsole
 Versionsnumret sätts i `Directory.Build.props`. Se [CHANGELOG.md](CHANGELOG.md).
 
 ## Släpp en ny version
-Bygget i GitHub Actions körs bara vid släpp, för att spara Actions-minuter:
+Varje ändring kontrolleras automatiskt (arbetsflödet *Kontroll*). En ny version byggs och publiceras bara vid släpp:
 
 1. Höj `Version` i `Directory.Build.props`.
 2. Lägg till versionen överst i `CHANGELOG.md` – rubriken skrivs `## 1.2.0 – Rubrik (ÅÅÅÅ-MM-DD)`.
